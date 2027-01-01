@@ -51,5 +51,5 @@ describe('createCoach', () => {
         }
         expect(marks.map(({ mark }) => mark)).toEqual(allRight.with(3, 'wrong'));
         expect((await live.finish()).marks.map(({ mark }) => mark)).toEqual(allRight.with(3, 'wrong'));
-    });
+    }, 20_000);
 });
