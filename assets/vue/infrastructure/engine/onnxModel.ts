@@ -1,7 +1,8 @@
-import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
+import { Tensor } from 'onnxruntime-web/wasm';
 import {
-    BIN_COUNT, WINDOWS, type Activations, type NoteModel, type Spectrogram, type Tuning,
+    BIN_COUNT, WINDOWS, type Activations, type NoteModel, type Spectrogram,
 } from '../../domain/engine/contract.ts';
+import { openSession, tuningsOf, valuesOf, type ModelFile } from './onnxSession.ts';
 
 const THRESHOLDS = { onset: 0.3, sustain: 0.4 };
 const WARM_UP_FRAMES = 16;
@@ -11,30 +12,13 @@ function featuresOf({ frames, data }: Spectrogram): Tensor {
     return new Tensor('float32', data, [1, WINDOWS.length, frames, BIN_COUNT]);
 }
 
-function tuningOf(tuning: Tuning): Tensor {
-    const pitches = BigInt64Array.from({ length: 8 }, (_, string) => BigInt(tuning[string] ?? 0));
-    return new Tensor('int64', pitches, [1, 8]);
-}
-
-function valuesOf(outputs: InferenceSession.OnnxValueMapType, name: string): Float32Array {
-    const values = outputs[name]?.data;
-    if (!(values instanceof Float32Array)) {
-        throw new TypeError(`The model gives no ${name}`);
-    }
-    return values;
-}
-
-export async function createOnnxModel(file: string | Uint8Array): Promise<NoteModel> {
-    env.wasm.numThreads = 1;
-    const options: InferenceSession.SessionOptions = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
-    const session = typeof file === 'string'
-        ? await InferenceSession.create(file, options)
-        : await InferenceSession.create(file, options);
+export async function createOnnxModel(file: ModelFile): Promise<NoteModel> {
+    const session = await openSession(file);
     const model: NoteModel = {
         thresholds: THRESHOLDS,
         isTrained: true,
         async activate(spectrogram, tuning): Promise<Activations> {
-            const outputs = await session.run({ features: featuresOf(spectrogram), tuning: tuningOf(tuning) });
+            const outputs = await session.run({ features: featuresOf(spectrogram), tuning: tuningsOf(tuning, 1) });
             return {
                 frames: spectrogram.frames,
                 onset: valuesOf(outputs, 'onset'),

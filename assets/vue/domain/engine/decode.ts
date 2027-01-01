@@ -1,9 +1,8 @@
-import { findCandidates } from './candidates.ts';
+import type { Candidate } from './candidates.ts';
 import {
-    ENGINE_SAMPLE_RATE, HOP, STRING_COUNT, type Activations, type Tab, type TabNote, type Thresholds, type Tuning,
+    ENGINE_SAMPLE_RATE, HOP, STRING_COUNT, type Activations, type Tab, type TabNote, type Tuning,
 } from './contract.ts';
 import { chooseFingering, type Placed } from './fingering.ts';
-import { shareRiffEvidence } from './riffs.ts';
 
 const SECONDS_PER_FRAME = HOP / ENGINE_SAMPLE_RATE;
 const MUTED = 0.5;
@@ -38,7 +37,6 @@ function withoutOverlaps(placed: readonly Placed[], activations: Activations): r
     }).reverse();
 }
 
-export function decode(activations: Activations, tuning: Tuning, thresholds: Thresholds): Tab {
-    const candidates = shareRiffEvidence(findCandidates(activations, tuning, thresholds));
+export function decode(candidates: readonly Candidate[], activations: Activations, tuning: Tuning): Tab {
     return { tuning, notes: withoutOverlaps(chooseFingering(candidates, tuning).placed, activations) };
 }

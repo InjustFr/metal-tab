@@ -100,8 +100,11 @@ export interface Thresholds {
     readonly sustain: number;
 }
 
+export type HearStrings = (images: Float32Array, pitches: readonly number[], tuning: Tuning) => Promise<Float32Array>;
+
 export interface NoteModel {
     readonly thresholds: Thresholds;
     readonly isTrained: boolean;
+    readonly hearStrings?: HearStrings | undefined;
     activate(spectrogram: Spectrogram, tuning: Tuning): Promise<Activations>;
 }

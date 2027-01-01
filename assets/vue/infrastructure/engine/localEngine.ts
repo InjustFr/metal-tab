@@ -13,8 +13,13 @@ const ONE_PAINT = 16;
 const paint = (): Promise<void> => new Promise((resolve) => { setTimeout(resolve, ONE_PAINT); });
 
 function yielding(model: NoteModel): NoteModel {
+    const { hearStrings } = model;
     return {
         ...model,
+        hearStrings: hearStrings && (async (...notes) => {
+            await paint();
+            return hearStrings(...notes);
+        }),
         async activate(spectrogram, tuning) {
             await paint();
             return model.activate(spectrogram, tuning);

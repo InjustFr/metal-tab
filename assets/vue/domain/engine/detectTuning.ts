@@ -10,7 +10,7 @@ const OCTAVE = 12;
 const FIFTH = 7;
 const LOWEST_STANDARD = Math.min(...STANDARD);
 const LEAST_PROOF_FRAMES = 30;
-const LEAST_PROOF_SHARE = 0.01;
+const LEAST_PROOF_SHARE = 0.014;
 const LOWEST_PROOF_SHARE = 0.05;
 const UNUSED_SEMITONE = 0.5;
 

@@ -4,11 +4,10 @@ import { basename, join } from 'node:path';
 import { activateInChunks } from '../assets/vue/domain/engine/activate.ts';
 import { markActivations } from '../assets/vue/domain/engine/coach.ts';
 import { ENGINE_SAMPLE_RATE } from '../assets/vue/domain/engine/contract.ts';
-import { decode } from '../assets/vue/domain/engine/decode.ts';
 import { detectTuning } from '../assets/vue/domain/engine/detectTuning.ts';
 import { detuneOf } from '../assets/vue/domain/engine/detune.ts';
 import { resample } from '../assets/vue/domain/engine/resample.ts';
-import { createTranscriber } from '../assets/vue/domain/engine/transcriber.ts';
+import { createTranscriber, writeTab } from '../assets/vue/domain/engine/transcriber.ts';
 import { decodeAudio, DECODED_RATE, loadModel } from './engine.js';
 import { coachSummary, countMarks, createRandom, withMistakes } from './mistakes.js';
 
@@ -72,7 +71,7 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith('.json') &
     const name = basename(file, '.json');
     const truth = JSON.parse(readFileSync(join(folder, file), 'utf8'));
     const activations = await activationsOf(name, truth.tuning);
-    const tab = decode(activations, truth.tuning, model.thresholds);
+    const tab = await writeTab(model, samplesOf(name), activations, truth.tuning);
     const unaided = await unaidedTab(name, truth, activations, tab);
     const scores = [...scoresOf(truth, tab), ...scoresOf(truth, unaided), Number(unaided.tuning.join() === truth.tuning.join())];
     const counts = {};

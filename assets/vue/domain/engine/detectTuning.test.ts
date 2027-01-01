@@ -55,6 +55,11 @@ describe('detectTuning', () => {
         expect(detectTuning(sounding([...riff, ...riff, ...low]))).toContain(36);
     });
 
+    it('does not take a few stray low notes in a long piece for a lower string', () => {
+        const piece = Array.from({ length: 30 }, () => riff).flat();
+        expect(detectTuning(sounding([...piece, [39], [39], [39]]))).toEqual(STANDARD);
+    });
+
     it('takes a low string that sounds for a small part of the piece', () => {
         const piece = Array.from({ length: 24 }, () => riff).flat();
         expect(detectTuning(sounding([...piece, [38, 45, 50], [38, 45, 50], [38, 45, 50]]))).toContain(38);

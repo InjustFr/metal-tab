@@ -1,10 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { createHarmonicModel } from '../assets/vue/domain/engine/harmonicModel.ts';
+import { createOnnxEar } from '../assets/vue/infrastructure/engine/onnxEar.ts';
 import { createOnnxModel } from '../assets/vue/infrastructure/engine/onnxModel.ts';
 
 export const DECODED_RATE = 44_100;
 
+const EAR = new URL('../assets/models/ear.onnx', import.meta.url);
 const MODEL = new URL('../assets/models/strings.onnx', import.meta.url);
 
 export async function loadModel(file = MODEL) {
@@ -12,7 +14,7 @@ export async function loadModel(file = MODEL) {
         console.error('No trained model: using the signal-processing fallback');
         return createHarmonicModel();
     }
-    return createOnnxModel(readFileSync(file));
+    return { ...await createOnnxModel(readFileSync(file)), hearStrings: await createOnnxEar(readFileSync(EAR)) };
 }
 
 export function decodeAudio(path) {
