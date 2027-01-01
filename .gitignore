@@ -1,0 +1,15 @@
+/vendor/
+/node_modules/
+/public/build*/
+/var/
+/.env.local
+/.env.*.local
+__pycache__/
+.venv/
+*.wav
+*.flac
+*.mp3
+*.ckpt
+*.pt
+*.npz
+/data/
