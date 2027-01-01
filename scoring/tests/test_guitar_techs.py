@@ -51,17 +51,7 @@ def convert_recording(folder, plucks, notes):
 def test_a_constant_lag_is_measured_and_removed(tmp_path, lag):
     conversion = convert_recording(tmp_path, PLUCKS, [(start + lag, start + lag + 0.3, OPEN_A + 3, 90) for start in PLUCKS])
     assert conversion.alignment.lag == pytest.approx(lag, abs=0.004)
-    assert conversion.alignment.drift == 0
     assert [note["start"] for note in conversion.tab["notes"]] == pytest.approx(PLUCKS, abs=0.005)
-
-
-def test_a_drifting_clock_is_measured_and_removed(tmp_path):
-    plucks = list(np.linspace(0.5, 90, 60) + np.tile([0, 0.13, 0.29], 20))
-    write_audio(tmp_path / "a.wav", plucks, length=95)
-    write_midi(tmp_path / "a.mid", [(start / 1.0023, start / 1.0023 + 0.2, OPEN_A, 90) for start in plucks])
-    conversion = convert(tmp_path / "a.mid", tmp_path / "a.wav")
-    assert conversion.alignment.drift == pytest.approx(0.0023, abs=0.0002)
-    assert [note["start"] for note in conversion.tab["notes"]] == pytest.approx(plucks, abs=0.012)
 
 
 @pytest.mark.parametrize("rate", [22_050, 44_100, 48_000])
@@ -70,7 +60,6 @@ def test_times_do_not_depend_on_the_sample_rate(tmp_path, rate):
     write_audio(tmp_path / "a.wav", plucks, length=95, rate=rate)
     write_midi(tmp_path / "a.mid", [(start, start + 0.2, OPEN_A, 90) for start in plucks])
     conversion = convert(tmp_path / "a.mid", tmp_path / "a.wav")
-    assert conversion.alignment.drift == 0
     assert [note["start"] for note in conversion.tab["notes"]] == pytest.approx(plucks, abs=0.005)
 
 

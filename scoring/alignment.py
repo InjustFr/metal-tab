@@ -7,9 +7,6 @@ WINDOW_SECONDS = 0.01
 LARGEST_LAG = 0.25
 NOTE_SEARCH = 0.06
 QUIETEST = 1e-4
-LARGEST_DRIFT = 0.004
-DRIFT_GAIN = 1.5
-SPREAD_SECONDS = 0.008
 CLEAR_ATTACK = 3.0
 AUDIBLE_ATTACK = 1.0
 CLOSE_ERROR = 0.025
@@ -20,12 +17,11 @@ LAGS = np.arange(-LARGEST_LAG, LARGEST_LAG + HOP_SECONDS / 2, HOP_SECONDS)
 @dataclass(frozen=True)
 class Alignment:
     lag: float
-    drift: float
     attacks_heard: float
     heard_within_25_ms: float
 
     def audio_time(self, midi_time: float) -> float:
-        return max(midi_time * (1 + self.drift) - self.lag, 0.0)
+        return max(midi_time - self.lag, 0.0)
 
 
 def attack_strength(samples: np.ndarray, rate: int) -> np.ndarray:
@@ -47,41 +43,15 @@ def at(strength: np.ndarray, seconds: np.ndarray) -> np.ndarray:
     return np.where(inside, strength[np.clip(frames, 0, len(strength) - 1)], 0)
 
 
-def support(strength: np.ndarray, starts: np.ndarray, rate: float) -> np.ndarray:
-    return np.array([np.minimum(at(strength, starts * (1 + rate) - lag), CLEAR_ATTACK).sum() for lag in LAGS])
-
-
-def drift_rates(duration: float) -> np.ndarray:
-    steps = int(np.ceil(LARGEST_DRIFT * duration / SPREAD_SECONDS))
-    return np.linspace(-LARGEST_DRIFT, LARGEST_DRIFT, 2 * steps + 1)
-
-
-def spread(strength: np.ndarray) -> np.ndarray:
-    reach = round(SPREAD_SECONDS / HOP_SECONDS)
-    return np.max([np.roll(strength, shift) for shift in range(-reach, reach + 1)], axis=0)
-
-
-def measure_lag(strength: np.ndarray, starts: np.ndarray, drift: float) -> float:
-    smooth = np.convolve(support(strength, starts, drift), np.ones(5), "same")
-    return float(LAGS[smooth.argmax()])
+def measure_lag(strength: np.ndarray, starts: np.ndarray) -> float:
+    support = [np.minimum(at(strength, starts - lag), CLEAR_ATTACK).sum() for lag in LAGS]
+    return float(LAGS[np.convolve(support, np.ones(5), "same").argmax()])
 
 
 def attack_errors(strength: np.ndarray, starts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     offsets = np.arange(-NOTE_SEARCH, NOTE_SEARCH + HOP_SECONDS / 2, HOP_SECONDS)
     nearby = np.stack([at(strength, starts + offset) for offset in offsets])
     return offsets[nearby.argmax(axis=0)], nearby.max(axis=0) >= AUDIBLE_ATTACK
-
-
-def measure_drift(strength: np.ndarray, starts: np.ndarray) -> float:
-    rates = drift_rates(float(starts.max()))
-    wide = spread(strength)
-    gains = np.array([support(wide, starts, rate).max() for rate in rates])
-    if gains.max() <= DRIFT_GAIN * support(wide, starts, 0.0).max():
-        return 0.0
-    rough = float(rates[gains.argmax()])
-    errors, heard = attack_errors(strength, starts * (1 + rough) - measure_lag(strength, starts, rough))
-    close = heard & (np.abs(errors) <= CLOSE_ERROR)
-    return rough + float(np.polyfit(starts[close], errors[close], 1)[0])
 
 
 def has_attack(strength: np.ndarray, seconds: float) -> bool:
@@ -91,13 +61,11 @@ def has_attack(strength: np.ndarray, seconds: float) -> bool:
 
 def measure_alignment(strength: np.ndarray, starts: np.ndarray) -> Alignment:
     if not len(starts):
-        return Alignment(0.0, 0.0, 0.0, 0.0)
-    drift = measure_drift(strength, starts)
-    lag = measure_lag(strength, starts, drift)
-    errors, heard = attack_errors(strength, starts * (1 + drift) - lag)
+        return Alignment(0.0, 0.0, 0.0)
+    lag = measure_lag(strength, starts)
+    errors, heard = attack_errors(strength, starts - lag)
     return Alignment(
         lag=round(lag, 4),
-        drift=round(drift, 6),
         attacks_heard=float(heard.mean()),
         heard_within_25_ms=float(np.mean(np.abs(errors[heard]) <= CLOSE_ERROR)) if heard.any() else 0.0,
     )
