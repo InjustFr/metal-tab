@@ -73,13 +73,13 @@ export interface Coach {
 
 export const ENGINE_SAMPLE_RATE = 22050;
 export const HOP = 256;
-export const WINDOWS = [8192, 2048, 512] as const;
+export const WINDOWS = [1024, 2048, 4096, 8192] as const;
 export const BINS_PER_SEMITONE = 3;
-export const LOWEST_BIN_MIDI = 24;
-export const BIN_COUNT = 288;
 export const LOWEST_PITCH = 24;
-export const PITCH_COUNT = 72;
+export const BIN_COUNT = 264;
+export const PITCH_COUNT = 88;
 export const STRING_COUNT = 8;
+export const FRET_COUNT = 25;
 
 export interface Spectrogram {
     readonly frames: number;
@@ -90,10 +90,17 @@ export interface Activations {
     readonly frames: number;
     readonly onset: Float32Array;
     readonly sustain: Float32Array;
-    readonly string: Float32Array;
-    readonly palmMute: Float32Array;
+    readonly mute: Float32Array;
+    readonly bend: Float32Array;
+    readonly pitch: Float32Array;
+}
+
+export interface Thresholds {
+    readonly onset: number;
+    readonly sustain: number;
 }
 
 export interface NoteModel {
-    activate(spectrogram: Spectrogram): Promise<Activations>;
+    readonly thresholds: Thresholds;
+    activate(spectrogram: Spectrogram, tuning: Tuning): Promise<Activations>;
 }
