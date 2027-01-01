@@ -3,29 +3,32 @@
   "onsetThreshold": 0.4,
   "sustainThreshold": 0.4,
   "development": {
+    "egset12-amp": {
+      "solo": 68.4
+    },
     "guitarset-di": {
-      "comp": 65.1,
-      "solo": 64.6
+      "comp": 75.4,
+      "solo": 84.4
     },
     "guitarset-mic": {
-      "comp": 60.3,
-      "solo": 61.9
+      "comp": 72.1,
+      "solo": 84.9
     },
     "techs-amp": {
-      "bendings": 29.7,
-      "palmmute": 29.8,
-      "vibrato": 31.3,
-      "chords": 42.9,
-      "scales": 34.7,
-      "singlenotes": 28.8
+      "bendings": 35.8,
+      "palmmute": 43.9,
+      "vibrato": 69.2,
+      "chords": 71.1,
+      "scales": 81.7,
+      "singlenotes": 80.3
     },
     "techs-di": {
-      "bendings": 21.7,
-      "palmmute": 30.6,
-      "vibrato": 30.7,
-      "chords": 42.7,
-      "scales": 36.3,
-      "singlenotes": 29.0
+      "bendings": 31.0,
+      "palmmute": 52.0,
+      "vibrato": 76.5,
+      "chords": 71.7,
+      "scales": 83.9,
+      "singlenotes": 84.2
     }
   }
 }

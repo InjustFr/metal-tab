@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 import evalset
-from decode import decode
+from decode import Ear, decode
 from model import Exported, TabNet
 from score import f1, pitch_keys, start_keys, tab_keys
 
@@ -34,10 +34,10 @@ def by_playing(items: list[dict]) -> list[dict]:
     return [{**item, "group": f"{item['group']}-{playing(item['name'].split('__')[1])}"} for item in items]
 
 
-def scores(items: list[dict], outputs: list[list[np.ndarray]], onset: float, sustain: float) -> dict[str, dict[str, float]]:
+def scores(items: list[dict], outputs: list[list[np.ndarray]], onset: float, sustain: float, ears: list[Ear | None] | None = None) -> dict[str, dict[str, float]]:
     rows: dict = defaultdict(lambda: defaultdict(list))
-    for item, out in zip(items, outputs, strict=True):
-        guess = decode(*out[:4], item["tuning"], onset, sustain)
+    for item, out, ear in zip(items, outputs, ears or [None] * len(items), strict=True):
+        guess = decode(*out[:4], item["tuning"], onset, sustain, ear)
         row = rows[item["group"]]
         row["tab"].append(f1(tab_keys(item["notes"]), tab_keys(guess)))
         row["pitch"].append(f1(pitch_keys(item["notes"], item["tuning"]), pitch_keys(guess, item["tuning"])))

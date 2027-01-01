@@ -1,6 +1,6 @@
 # Training
 
-Trains the model of [`CONTRACT.md`](CONTRACT.md) and exports it to `assets/models/`. Sources and licences: [`docs/business/data.md`](../docs/business/data.md). Rules of the score: [`docs/business/scoring.md`](../docs/business/scoring.md).
+Trains two models and exports them: the one that finds the notes ([`CONTRACT.md`](CONTRACT.md)) and the one that hears which string played each of them ([`CONTRACT-EAR.md`](CONTRACT-EAR.md)). They go to `assets/models/`. Sources and licences: [`docs/business/data.md`](../docs/business/data.md). Rules of the score: [`docs/business/scoring.md`](../docs/business/scoring.md).
 
 ## Commands
 
@@ -17,22 +17,42 @@ uv run python evalset.py
 uv run python shards.py --prefix c --count 300 --workers 3
 uv run python train.py <name> --prefixes c --steps 4000
 uv run python evaluate.py /home/user/runs/<name>.pt
-uv run python whole.py /home/user/runs/<name>.pt <onset threshold>
+uv run python ear_data.py synthetic --count 500
+uv run python ear_data.py real --count 200
+uv run python ear_train.py <ear name> --epochs 4
+uv run python whole.py /home/user/runs/<name>.pt <onset threshold> --ear /home/user/runs/<ear name>.pt
+uv run python export_ear.py /home/user/runs/<ear name>.pt '<scores as JSON>'
 uv run python export.py /home/user/runs/<name>.pt <onset threshold> '<scores as JSON>'
 ```
 
-Data sits in `/home/user/data`, runs in `/home/user/runs`; neither is committed. `train.py` uses CUDA when it finds it.
+Data sits in `/home/user/data`, runs in `/home/user/runs`; neither is committed. `train.py` and `ear_train.py --device cuda` use a graphics card.
 
 ## Experiments
 
 Development scores: F1 in %, string + fret + start within 50 ms, true tuning given, mean over whole recordings. Real audio only. Held out: GuitarSet player 05 on the 8 pieces no training recording uses, and Guitar-TECHS P2. The onset threshold is chosen on this same set, so read them as slightly high. P2_chords Drop3_* and Set2_Maj7 are left out (loose label timing).
 
-Command: `uv run python whole.py /home/user/runs/<name>.pt 0.4`
+Command: `uv run python whole.py /home/user/runs/<name>.pt 0.4 --ear /home/user/runs/<ear>.pt` (no `--ear` for the rows without one).
 
 | Run | GuitarSet mic, chords / solo | P2 amp, single notes | palm mute | bends | vibrato | chords | scales |
 |---|---|---|---|---|---|---|---|
 | signal processing (the engine's fallback) | 38.4 / 54.0 | 27.7 | 23.4 | 15.6 | 28.8 | – | – |
 | `t1`: 2.4 M weights, 2000 steps of 4, 36 min on 3 cores | 60.3 / 61.9 | 28.8 | 29.8 | 29.7 | 31.3 | 42.9 | 34.7 |
+| `t1` + ear `e1`: 0.6 M weights more, 117,000 example notes, 4 passes | 73.4 / 83.7 | 79.8 | 44.6 | 31.6 | 68.2 | 70.7 | 81.8 |
+| **`t2` + ear `e1`, shipped**: `t2` is `t1` with 4000 steps | 72.1 / 84.9 | 80.3 | 43.9 | 35.8 | 69.2 | 71.1 | 81.7 |
+
+The shipped pair on the other real sets: GuitarSet direct 75.4 / 84.4; P2 direct 84.2 single notes, 52.0 palm mute, 31.0 bends, 76.5 vibrato, 71.7 chords, 83.9 scales; EGSet12, twelve solos on a Telecaster through an amp, never trained on, 68.4. Its pitch and start without the string: 83.2 / 93.5 on GuitarSet mic, 93.9, 91.1, 62.7, 94.4, 95.0 and 93.2 on P2 amp, 87.0 on EGSet12.
+
+### How the string is heard
+
+The upper partials of a string are stretched by its stiffness: partial `k` sits at `k · f0 · sqrt(1 + B k²)`, and `B` differs from string to string for the same pitch. The bands of `CONTRACT.md` are a third of a semitone wide and blur it; from them a model picks the string of an isolated note 41 to 58 % of the time. The ear reads the full spectrum along stretched lines instead. Most of its examples are plucked strings computed from that physics on random guitars, so it does not learn one guitar.
+
+Right string on real held-out notes, true pitch and start given (`ear_train.py` prints it): GuitarSet mic 84 chords, 89 solo; P2 amp 88 single notes, 88 scales, 75 chords, 76 vibrato, 59 bends, 53 palm mute; EGSet12 78. Isolated notes of EGFxSet through a Tube Screamer 86, clean 87, **through a fully driven RAT 55**, where a blind guess gets 34. High gain is the open problem.
+
+`e2`, 150,000 notes and 6 passes, gains 5 points on GuitarSet and loses 1 to 5 on P2 and EGSet12: it starts to learn GuitarSet's guitar, and says 0.92 where it is right 86 % of the time. `e1` says 0.90 where it is right 97 %. `e1` ships.
+
+Re-amped direct signal (`--reamp`), **synthetic tone, not a score**: GuitarSet 54.4 / 68.3; P2 29.5 single notes, 27.9 palm mute, 26.3 bends, 49.0 vibrato, 41.3 chords, 55.9 scales. Pitch and start hold (83 on single notes, 92 on scales); the string is what high gain hides.
+
+### Older findings
 
 Pitch and start without the string, same files: `t1` has 83.2 / 92.9 on GuitarSet mic and 92.4, 89.3, 56.8, 92.9, 93.9 and 93.2 on P2 amp; signal processing has 92.7 on P2 amp single notes.
 

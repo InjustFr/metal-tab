@@ -5,7 +5,7 @@ import soundfile
 
 import amp
 import clips
-from clips import DATA, guitarset_notes, split
+from clips import DATA, jams_notes, split
 
 LONGEST = 2.5
 SHORTEST = 0.12
@@ -43,7 +43,7 @@ def build() -> None:
         if split(f"gs{player}", piece) != "train":
             continue
         sound, rate = soundfile.read(DATA / f"guitarset/hex/{path.stem}_hex_cln.wav", dtype="float32")
-        notes = guitarset_notes(path)
+        notes = jams_notes(path)
         for string in range(1, 7):
             library.add_notes(sound[:, 6 - string], [n for n in notes if n[2] == string], f"gs{player}")
     for clip in clips.load():

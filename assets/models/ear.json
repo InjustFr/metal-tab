@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "strings": 8,
+  "development": {
+    "egset12-amp": {
+      "solo": 68.4
+    },
+    "guitarset-di": {
+      "comp": 75.4,
+      "solo": 84.4
+    },
+    "guitarset-mic": {
+      "comp": 72.1,
+      "solo": 84.9
+    },
+    "techs-amp": {
+      "bendings": 35.8,
+      "palmmute": 43.9,
+      "vibrato": 69.2,
+      "chords": 71.1,
+      "scales": 81.7,
+      "singlenotes": 80.3
+    },
+    "techs-di": {
+      "bendings": 31.0,
+      "palmmute": 52.0,
+      "vibrato": 76.5,
+      "chords": 71.7,
+      "scales": 83.9,
+      "singlenotes": 84.2
+    }
+  }
+}
