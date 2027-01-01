@@ -7,6 +7,7 @@ import { attackStrengths } from './attacks.ts';
 const HARMONICS = 16;
 const ITERATIONS = 20;
 const LOW_BAND = 1e-4;
+const NEGLIGIBLE = 1e-3;
 const HIGH_FRET_PENALTY = 0.01;
 const HELD_FROM = 2;
 const HELD_TO = 6;
@@ -14,6 +15,7 @@ const FAINTEST = 0.3;
 const QUIET_SHARE = 0.4;
 
 interface Template {
+    readonly pitch: number;
     readonly bins: Int32Array;
     readonly weights: Float64Array;
 }
@@ -25,6 +27,7 @@ function template(pitch: number): Template {
     }).flat().filter(({ bin }) => bin >= 0 && bin < BIN_COUNT);
     const total = parts.reduce((sum, { weight }) => sum + weight, 0);
     return {
+        pitch,
         bins: Int32Array.from(parts, ({ bin }) => bin),
         weights: Float64Array.from(parts, ({ weight }) => weight / total),
     };
@@ -40,28 +43,35 @@ function compressedFrame({ frames, data }: Spectrogram, frame: number): Float64A
     });
 }
 
-function explained(gains: Float64Array): Float64Array {
-    const mix = new Float64Array(BIN_COUNT).fill(LOW_BAND);
-    templates.forEach(({ bins, weights }, pitch) => {
+function explain(mix: Float64Array, gains: Float64Array): void {
+    mix.fill(LOW_BAND);
+    for (const { pitch, bins, weights } of templates) {
         const gain = gains[pitch] ?? 0;
-        bins.forEach((bin, index) => {
+        for (let index = 0; gain > NEGLIGIBLE && index < bins.length; index += 1) {
+            const bin = bins[index] ?? 0;
             mix[bin] = (mix[bin] ?? 0) + gain * (weights[index] ?? 0);
-        });
-    });
-    return mix;
+        }
+    }
+}
+
+function correction({ bins, weights }: Template, observed: Float64Array, mix: Float64Array): number {
+    let sum = 0;
+    for (let index = 0; index < bins.length; index += 1) {
+        const bin = bins[index] ?? 0;
+        sum += ((weights[index] ?? 0) * (observed[bin] ?? 0)) / (mix[bin] ?? LOW_BAND);
+    }
+    return sum;
 }
 
 function pitchGains(observed: Float64Array): Float64Array {
     const gains = new Float64Array(PITCH_COUNT).fill(1);
+    const mix = new Float64Array(BIN_COUNT);
     for (let iteration = 0; iteration < ITERATIONS; iteration += 1) {
-        const mix = explained(gains);
-        templates.forEach(({ bins, weights }, pitch) => {
-            let correction = 0;
-            bins.forEach((bin, index) => {
-                correction += ((weights[index] ?? 0) * (observed[bin] ?? 0)) / (mix[bin] ?? LOW_BAND);
-            });
-            gains[pitch] = (gains[pitch] ?? 0) * correction;
-        });
+        explain(mix, gains);
+        for (const shape of templates) {
+            const gain = gains[shape.pitch] ?? 0;
+            gains[shape.pitch] = gain > NEGLIGIBLE ? gain * correction(shape, observed, mix) : 0;
+        }
     }
     return gains;
 }

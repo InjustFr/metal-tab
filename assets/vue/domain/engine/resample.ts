@@ -10,16 +10,12 @@ function windowedSinc(cutoff: number): Float64Array {
     });
 }
 
-export function resample(samples: Float32Array, step: number): Float32Array {
-    if (step === 1) {
-        return samples;
-    }
+export function resampleRange(samples: Float32Array, step: number, from: number, to: number): Float32Array {
     const cutoff = Math.min(1, 1 / step);
     const kernel = windowedSinc(cutoff);
-    const length = Math.floor(samples.length / step);
-    const output = new Float32Array(length);
-    for (let index = 0; index < length; index += 1) {
-        const position = index * step;
+    const output = new Float32Array(Math.max(0, to - from));
+    for (let index = 0; index < output.length; index += 1) {
+        const position = (from + index) * step;
         const center = Math.floor(position);
         let sum = 0;
         for (let source = Math.max(0, center - LOBES + 1); source <= center + LOBES; source += 1) {
@@ -28,4 +24,8 @@ export function resample(samples: Float32Array, step: number): Float32Array {
         output[index] = sum;
     }
     return output;
+}
+
+export function resample(samples: Float32Array, step: number): Float32Array {
+    return step === 1 ? samples : resampleRange(samples, step, 0, Math.floor(samples.length / step));
 }

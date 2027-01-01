@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../../../../training/fixtures/features.json';
 import { BIN_COUNT, WINDOWS } from './contract.ts';
-import { sliceFrames, spectrogramOf } from './spectrogram.ts';
+import { spectrogramOf } from './spectrogram.ts';
 
 describe('spectrogramOf', () => {
     it('gives the features the model was trained on', () => {
@@ -13,7 +13,10 @@ describe('spectrogramOf', () => {
 
     it('computes a range of frames like the whole recording', () => {
         const samples = Float32Array.from(fixture.samples);
-        expect(spectrogramOf(samples, { from: 3, to: 8 }).data).toEqual(sliceFrames(spectrogramOf(samples), 3, 8).data);
+        const whole = spectrogramOf(samples);
+        const range = spectrogramOf(samples, { from: 3, to: 8 });
+        const row = (frames: number, frame: number): number => (2 * frames + frame) * BIN_COUNT;
+        expect(range.data.slice(row(5, 1), row(5, 2))).toEqual(whole.data.slice(row(whole.frames, 4), row(whole.frames, 5)));
     });
 
     it('keeps silence at zero', () => {

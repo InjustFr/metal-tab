@@ -98,15 +98,3 @@ export function spectrogramOf(samples: Float32Array, range: FrameRange = {}): Sp
     });
     return { frames, data };
 }
-
-export function sliceFrames(spectrogram: Spectrogram, from: number, to: number): Spectrogram {
-    const { frames, data } = spectrogram;
-    const end = Math.min(to, frames);
-    const length = end - from;
-    const sliced = new Float32Array(WINDOWS.length * length * BIN_COUNT);
-    WINDOWS.forEach((_, channel) => {
-        const row = channel * frames;
-        sliced.set(data.subarray((row + from) * BIN_COUNT, (row + end) * BIN_COUNT), channel * length * BIN_COUNT);
-    });
-    return { frames: length, data: sliced };
-}
