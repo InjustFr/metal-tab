@@ -17,7 +17,7 @@ def test_written_riffs_stay_on_the_neck_of_the_tuned_guitar():
 
 def test_a_note_held_past_the_end_still_fits(monkeypatch):
     class Endless:
-        notes = {"P1": {}}
+        notes = {"P1": {}, "P2": {}}
 
         def take(self, *_):
             return np.ones(60 * riffs.RATE, np.float32), 0
