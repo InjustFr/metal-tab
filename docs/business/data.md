@@ -61,6 +61,17 @@ Real guitars tuned down, to test how the app chooses a tuning. Nothing found und
 
 **The doubt on Surplus Stems.** The uploader gives no name, and the Public Domain Mark is a label, not a licence. The permission is the sentence on each page. Use them to test; get a written answer before training on them.
 
+**How the app does on them**, choosing the tuning by itself. One uploader per source, so this is two sources, not 79 guitars.
+
+| Recordings | Whole tuning right | Lowest string right |
+|---|---|---|
+| Drop C riffs, 28 (a 29th file is silent) | 26 | 26 |
+| Surplus Stems songs 2 to 5, C and A# standard | 0: a dropped tuning each time | 4 |
+| Other D#, C and A# songs, odd numbers, 26 | not known | 17 |
+| The same, even numbers, 25, run once at the end | not known | 16 |
+
+In four of the 51 other songs (9, 12, 34 and 36) the app hears the right low note for more than 900 frames, then throws nearly all of it away as an echo an octave under the real note. That check also protects a standard guitar from false low notes, and on amplified guitars the level of the low note does not tell the two apart. Nothing was changed. Both halves are now seen: a fix needs other recordings for its final test.
+
 ## Drums, bass and mixes
 
 | Source | Licence | String labels | Commercial training | Used for |
