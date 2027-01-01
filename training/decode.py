@@ -1,9 +1,37 @@
+from collections.abc import Sequence
+
 import numpy as np
 
 from features import HOP, RATE
 
 
-def decode(onset: np.ndarray, sustain: np.ndarray, mute: np.ndarray, bend: np.ndarray, onset_threshold: float, sustain_threshold: float) -> np.ndarray:
+SPREAD = 3
+
+
+def pooled(onset: np.ndarray, tuning: Sequence[int]) -> np.ndarray:
+    rows = np.array(tuning)[:, None] + np.arange(onset.shape[2])
+    near = np.pad(onset, ((1, 1), (0, 0), (0, 0)))
+    near = np.maximum(np.maximum(near[:-2], near[1:-1]), near[2:])
+    total = np.zeros((len(onset), rows.max() + 1), np.float32)
+    for string, pitch in enumerate(tuning):
+        if pitch > 0:
+            total[:, rows[string]] += near[:, string]
+    return np.where(np.array(tuning)[:, None] > 0, total[:, rows], 0)
+
+
+def one_string_per_pitch(onset: np.ndarray, tuning: Sequence[int]) -> np.ndarray:
+    rows = np.array(tuning)[:, None] + np.arange(onset.shape[2])
+    together = pooled(onset, tuning)
+    near = np.stack([np.pad(onset, ((SPREAD, SPREAD), (0, 0), (0, 0)))[shift : shift + len(onset)] for shift in range(2 * SPREAD + 1)]).max(0)
+    best = np.zeros((len(onset), rows.max() + 1), np.float32)
+    for string in np.flatnonzero(np.array(tuning) > 0):
+        best[:, rows[string]] = np.maximum(best[:, rows[string]], near[:, string])
+    chosen = (near >= best[:, rows]) & (near > 0)
+    return np.where(chosen, np.minimum(together, 1) * onset / np.maximum(near, 1e-9), 0)
+
+
+def decode(onset: np.ndarray, sustain: np.ndarray, mute: np.ndarray, bend: np.ndarray, tuning: Sequence[int], onset_threshold: float, sustain_threshold: float) -> np.ndarray:
+    onset = one_string_per_pitch(onset, tuning)
     frames = len(onset)
     notes = []
     for s in range(onset.shape[1]):

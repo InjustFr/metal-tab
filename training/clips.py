@@ -18,6 +18,8 @@ LOOSE = ("P1_chords-Set1_7", "P2_chords-Set2_Maj7", "P2_chords-Drop3_7", "P2_cho
 
 
 def split(player: str, piece: str) -> str:
+    if player == "egset12":
+        return "val"
     if player.startswith("P"):
         return "val" if player == HELD_TECHS else "train"
     held = (player == HELD_PLAYER, piece.rsplit("_", 1)[0] in HELD_PIECES)
@@ -41,7 +43,7 @@ def audio(clip: dict) -> np.ndarray:
     return np.load(CLIPS / f"{clip['name']}.npy").astype(np.float32)
 
 
-def guitarset_notes(path: Path) -> list[list[float]]:
+def jams_notes(path: Path) -> list[list[float]]:
     found = []
     for annotation in json.loads(path.read_text())["annotations"]:
         if annotation["namespace"] != "note_midi":
@@ -58,7 +60,13 @@ def guitarset(kind: str, suffix: str) -> None:
         wav = DATA / f"guitarset/{kind}/{path.stem}_{suffix}.wav"
         samples, rate = soundfile.read(wav)
         player, piece = path.stem.split("_", 1)
-        save(f"gs-{kind}-{path.stem}", samples, rate, source="guitarset", kind=kind, player=f"gs{player}", piece=piece, tuning=STANDARD, notes=guitarset_notes(path))
+        save(f"gs-{kind}-{path.stem}", samples, rate, source="guitarset", kind=kind, player=f"gs{player}", piece=piece, tuning=STANDARD, notes=jams_notes(path))
+
+
+def egset() -> None:
+    for path in sorted((DATA / "egset12").glob("*.jams")):
+        samples, rate = soundfile.read(path.with_suffix(".wav"))
+        save(f"eg-amp-{path.stem}_solo", samples, rate, source="egset12", kind="amp", player="egset12", piece=path.stem, tuning=STANDARD, notes=jams_notes(path))
 
 
 def guitar_techs() -> None:
@@ -84,4 +92,4 @@ def guitar_techs() -> None:
 
 
 if __name__ == "__main__":
-    {"guitarset": guitarset, "techs": guitar_techs}[sys.argv[1]](*sys.argv[2:])
+    {"guitarset": guitarset, "egset12": egset, "techs": guitar_techs}[sys.argv[1]](*sys.argv[2:])

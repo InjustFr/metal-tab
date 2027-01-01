@@ -1,4 +1,5 @@
 import sys
+from collections import defaultdict
 
 import numpy as np
 import soxr
@@ -22,7 +23,11 @@ if __name__ == "__main__":
     network = load_model(sys.argv[1])
     threshold = float(sys.argv[2])
     wanted = [c for c in clips.load() if clips.split(c["player"], c["piece"]) == "val" and c["notes"] and c["kind"] in ("mic", "amp", "di")]
-    held = by_playing([item(clip) for clip in wanted])
-    print("files", len(held))
-    for group, row in sorted(scores(held, [activations(network, one) for one in held], threshold, 0.4).items()):
-        print(show({group: row}))
+    print("files", len(wanted))
+    rows: dict = defaultdict(list)
+    for clip in wanted:
+        held = by_playing([item(clip)])
+        for group, row in scores(held, [activations(network, held[0])], threshold, 0.4).items():
+            rows[group].append(row)
+    for group, found in sorted(rows.items()):
+        print(show({group: {key: float(np.mean([row[key] for row in found])) for key in found[0]}}))

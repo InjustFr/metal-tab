@@ -21,5 +21,5 @@ def test_decoding_finds_the_note_its_fret_and_its_end():
     onset[20, 5, 3], sustain[20:50, 5, 3], sustain[52:60, 5, 3] = 0.9, 0.9, 0.9
     mute, bend = np.ones((100, 8)), np.zeros((100, 8))
     bend[30, 5] = 1.5
-    notes = decode(onset, sustain, mute, bend, 0.5, 0.5)
+    notes = decode(onset, sustain, mute, bend, [64, 59, 55, 50, 45, 40, 0, 0], 0.5, 0.5)
     np.testing.assert_allclose(notes, [[20 * HOP / RATE, 60 * HOP / RATE, 6, 3, 1, 1.5, 0.9]])

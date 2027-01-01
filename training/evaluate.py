@@ -37,7 +37,7 @@ def by_playing(items: list[dict]) -> list[dict]:
 def scores(items: list[dict], outputs: list[list[np.ndarray]], onset: float, sustain: float) -> dict[str, dict[str, float]]:
     rows: dict = defaultdict(lambda: defaultdict(list))
     for item, out in zip(items, outputs, strict=True):
-        guess = decode(*out[:4], onset, sustain)
+        guess = decode(*out[:4], item["tuning"], onset, sustain)
         row = rows[item["group"]]
         row["tab"].append(f1(tab_keys(item["notes"]), tab_keys(guess)))
         row["pitch"].append(f1(pitch_keys(item["notes"], item["tuning"]), pitch_keys(guess, item["tuning"])))
