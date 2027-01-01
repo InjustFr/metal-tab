@@ -23,4 +23,3 @@ __pycache__/
 /.php-cs-fixer.php
 /e2e/node_modules/
 /deploy/.env
-/.deploy.env

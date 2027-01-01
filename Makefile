@@ -1,6 +1,4 @@
 IMAGE ?= docker.io/injust/metal-tab
-DEPLOY_HOST ?= debian@duprat.cloud
-DEPLOY_DIR ?= /mnt/metal-tab
 SMOKE_URL ?= https://metal-tab.mossyleaf.studio
 CHECKS = cs phpstan deptrac audit crap lint-js test-js
 E2E_SERVICES = php-e2e oidc
@@ -16,5 +14,5 @@ include common.mk
 try: ## Static try-it page, without a server (public/build-try)
 	$(RUN) --no-deps node npm run build:try
 
-smoke-prod: ## Read-only anonymous checks of SMOKE_URL (health, home page, sign-in redirect, assets); make deploy runs them after each deploy
+smoke-prod: ## Read-only anonymous checks of SMOKE_URL (health, home page, sign-in redirect, assets)
 	sh bin/smoke-prod $(SMOKE_URL)

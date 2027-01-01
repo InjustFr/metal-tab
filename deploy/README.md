@@ -36,7 +36,7 @@ On every start the container refuses to run when `APP_SECRET`, `OIDC_CLIENT_SECR
 
 ## Update and roll back
 
-`make release` tags an up-to-date main; the tag's run builds and publishes the image. Once it is green, `make deploy` writes the tag in the server's `.env`, restarts the app and runs `bin/smoke-prod`. To roll back: `make deploy TAG=<previous tag>`. Migrations only move forward: restore a backup before rolling back across a schema change.
+A `v*` tag on main makes CI build and publish the image. Once it is green, on the server: write the tag as `TAG` in `.env`, then `docker compose pull app` and `docker compose up -d`. From a checkout, `make smoke-prod SMOKE_URL=https://<domain>` checks the result. To roll back, do the same with the previous tag. Migrations only move forward: restore a backup before rolling back across a schema change.
 
 ## Backup
 

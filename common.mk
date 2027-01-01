@@ -6,12 +6,8 @@ PHP = $(EXEC) php
 CONSOLE = $(PHP) php bin/console
 
 TAG ?= $(shell git describe --tags --exact-match --match 'v*' 2>/dev/null || git rev-parse --short=7 HEAD)
-RELEASE_TAG ?= v$(shell date -u +%Y.%m.%d.%H%M)
 PLATFORM ?= linux/amd64
-REMOTE_DOCKER ?= sudo -n docker
 SMOKE_URL ?=
--include .deploy.env
-DEPLOY_FILES ?= deploy/compose.yaml deploy/.env.dist deploy/README.md
 
 UP_SERVICES ?= php database node oidc
 CI_SERVICES ?= php database oidc
@@ -31,9 +27,8 @@ export E2E_ASSETS_DIR
 
 OUTPUT_SYNC = $(if $(filter output-sync,$(.FEATURES)),--output-sync=target)
 BUILD = docker buildx build --platform $(PLATFORM) --target prod -t $(IMAGE):$(TAG) -t $(IMAGE):latest
-NEEDS_DEPLOY_TARGET = @test -n "$(DEPLOY_HOST)" -a -n "$(DEPLOY_DIR)" || { echo "Set DEPLOY_HOST and DEPLOY_DIR (e.g. in .deploy.env)"; exit 1; }
 
-.PHONY: rules up down build install assets assets-e2e db db-test migration test crap test-unit test-functional test-js deptrac phpstan cs cs-fix audit audit-php audit-js e2e e2e-run qa ci ci-up ci-deps ci-node ci-assets ci-lint ci-build ci-checks ci-e2e image push release deploy deploy-files
+.PHONY: rules up down build install assets assets-e2e db db-test migration test crap test-unit test-functional test-js deptrac phpstan cs cs-fix audit audit-php audit-js e2e e2e-run qa ci ci-up ci-deps ci-node ci-assets ci-lint ci-build ci-checks ci-e2e image
 
 up: ## Start the dev stack (URLs at the top of the Makefile)
 	$(DC) up -d --wait $(UP_SERVICES)
@@ -155,30 +150,6 @@ ci-checks: rules $(CHECKS)
 
 image: ## Build the production image locally (IMAGE, TAG, PLATFORM)
 	$(BUILD) --load .
-
-push: qa ## Run the full suite, then build and push the production image by hand (CI does it for every v* tag; run docker login first)
-	$(BUILD) --push .
-
-release: ## Tag origin/main as RELEASE_TAG (vYYYY.MM.DD.HHMM) and push it: CI builds and publishes IMAGE:<tag> (the suite ran on the PR), then make deploy
-	git fetch origin main
-	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse origin/main)" || { echo "Check out an up-to-date main first"; exit 1; }
-	git tag $(RELEASE_TAG)
-	git push origin $(RELEASE_TAG)
-
-deploy-files: ## Copy DEPLOY_FILES (compose, env template, README) to DEPLOY_HOST:DEPLOY_DIR
-	$(NEEDS_DEPLOY_TARGET)
-	ssh $(DEPLOY_HOST) 'mkdir -p $(DEPLOY_DIR)'
-	scp $(DEPLOY_FILES) $(DEPLOY_HOST):$(DEPLOY_DIR)/
-
-deploy: ## Run IMAGE:TAG (published by CI for a v* tag; TAG defaults to the one on HEAD) on DEPLOY_HOST: set TAG in its .env, pull, restart
-	$(NEEDS_DEPLOY_TARGET)
-	@curl -sf -o /dev/null https://hub.docker.com/v2/repositories/$(patsubst docker.io/%,%,$(IMAGE))/tags/$(TAG) || { echo "$(IMAGE):$(TAG) is not published: the tag CI run builds and publishes it (still running, or failed?)"; exit 1; }
-	scp deploy/compose.yaml $(DEPLOY_HOST):$(DEPLOY_DIR)/
-	ssh $(DEPLOY_HOST) 'set -e; cd $(DEPLOY_DIR); \
-		sed -i "s|^IMAGE=.*|IMAGE=$(IMAGE)|; s|^TAG=.*|TAG=$(TAG)|" .env; \
-		$(REMOTE_DOCKER) compose pull app; \
-		$(REMOTE_DOCKER) compose up -d --remove-orphans'
-	@[ -z "$(SMOKE_URL)" ] || sh bin/smoke-prod $(SMOKE_URL)
 
 print-%: ## Print a make variable (CI reads IMAGE with `make -s print-IMAGE`)
 	@echo '$($*)'
