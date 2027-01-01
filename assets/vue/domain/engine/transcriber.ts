@@ -19,8 +19,8 @@ export function createTranscriber(model: NoteModel): Transcriber {
             const share = tuning ? 1 : 0.5;
             const heard = await activateInChunks(model, tuned, tuning ?? STANDARD, (done) => onProgress(done * share));
             const chosen = tuning ?? detectTuning(heard);
-            const again = tuning ?? (chosen.join() === STANDARD.join() ? chosen : undefined);
-            const activations = again ? heard : await activateInChunks(model, tuned, chosen, (done) => onProgress(0.5 + done / 2));
+            const alreadyHeard = chosen.join() === (tuning ?? STANDARD).join();
+            const activations = alreadyHeard ? heard : await activateInChunks(model, tuned, chosen, (done) => onProgress(0.5 + done / 2));
             onProgress(1);
             return stretched(decode(activations, chosen, model.thresholds), correction);
         },
