@@ -6,6 +6,7 @@ import { riff } from './riff.ts';
 export async function transcribe(page: Page): Promise<void> {
     await page.goto('/');
     await page.locator('input[type=file]').setInputFiles({ name: 'riff.wav', mimeType: 'audio/wav', buffer: riff() });
+    await page.getByRole('button', { name: 'Yes, open the tab' }).click();
     await expect(page.getByRole('textbox', { name: 'Name of the tab' })).toHaveValue('riff');
 }
 

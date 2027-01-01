@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { FileAudio, Mic, Square } from '@lucide/vue';
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRecorder } from '../../../application/useRecorder.ts';
 import { useTranscription } from '../../../application/useTranscription.ts';
 import { clock } from '../../../domain/clock.ts';
 import type { Tab } from '../../../domain/engine/contract.ts';
-import { tuningOptions, tuningOf, DETECTED } from '../../composables/tuningOptions.ts';
+import { tuningKey, tuningOptions, tuningOf, DETECTED } from '../../composables/tuningOptions.ts';
 import type { Recording } from '../../../application/attachRecording.ts';
 import BaseButton from '../ui/BaseButton.vue';
 import BaseSelect from '../ui/BaseSelect.vue';
@@ -17,14 +17,27 @@ const emit = defineEmits<{ tab: [tab: Tab, recording: Recording] }>();
 const { t } = useI18n();
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const tuning = ref(DETECTED);
+const answer = ref(DETECTED);
 const over = ref(false);
 
-const { progress, problem, current, untrained, transcribe, transcribeFile } = useTranscription((tab, recording) => emit('tab', tab, recording));
+const { progress, problem, current, proposed, untrained, transcribe, transcribeFile, confirmTuning } = useTranscription((tab, recording) => emit('tab', tab, recording));
 const { problem: microphoneProblem, level, recording, opening, seconds, start, stop } = useRecorder((made) => void transcribe(made, tuningOf(tuning.value)), () => t('transcribe.takeName'));
 
 const working = computed(() => progress.value !== null);
 const percent = computed(() => Math.round((progress.value ?? 0) * 100));
 const options = computed(() => [{ value: DETECTED, label: t('transcribe.detectTuning') }, ...tuningOptions(null)]);
+
+const found = computed(() => proposed.value?.tab.tuning ?? null);
+const agrees = computed(() => found.value !== null && answer.value === tuningKey(found.value));
+
+watch(found, (heard) => { if (heard) answer.value = tuningKey(heard); });
+
+function confirm(): void {
+    const chosen = tuningOf(answer.value);
+    if (!chosen) return;
+    tuning.value = answer.value;
+    void confirmTuning(chosen);
+}
 
 const use = (file: File | undefined): void => { if (file && !working.value && !recording.value) void transcribeFile(file, tuningOf(tuning.value)); };
 
@@ -55,6 +68,14 @@ function drop(event: DragEvent): void {
                     <span class="drop__label tabular">{{ $t('transcribe.recording', { time: clock(seconds) }) }}</span>
                     <InputLevel :level="level" />
                 </template>
+                <div v-else-if="proposed" class="drop__question">
+                    <strong class="drop__label" role="status">{{ $t('transcribe.confirmTuning') }}</strong>
+                    <span>{{ $t('transcribe.whyConfirm') }}</span>
+                    <div class="row">
+                        <BaseSelect v-model="answer" :label="$t('tab.tuning')" :options="tuningOptions(found)" />
+                        <BaseButton variant="primary" @click="confirm">{{ $t(agrees ? 'transcribe.openTab' : 'transcribe.writeAgain') }}</BaseButton>
+                    </div>
+                </div>
                 <template v-else>
                     <BaseButton variant="primary" @click="picker?.click()"><FileAudio size="1.25rem" aria-hidden="true" />{{ $t('transcribe.chooseFile') }}</BaseButton>
                     <BaseButton :disabled="opening" @click="start"><Mic size="1.25rem" aria-hidden="true" />{{ $t('transcribe.record') }}</BaseButton>
@@ -69,7 +90,7 @@ function drop(event: DragEvent): void {
             <BaseButton v-if="current && problem === 'failed'" @click="transcribe(current, tuningOf(tuning))">{{ $t('common.retry') }}</BaseButton>
         </p>
         <p v-if="microphoneProblem" class="refused" role="alert">{{ $t(`common.microphone.${microphoneProblem}`) }}</p>
-        <div class="row">
+        <div v-if="!proposed" class="row">
             <span>{{ $t('tab.tuning') }}</span>
             <BaseSelect v-model="tuning" :label="$t('tab.tuning')" :options="options" :disabled="working" />
         </div>
@@ -92,6 +113,7 @@ function drop(event: DragEvent): void {
 .drop__head { position: absolute; inset: 0; border-left: 0.1875rem solid var(--color-text); transition: transform 200ms linear; }
 .drop__body { position: relative; justify-self: start; margin: 0 var(--space-4); padding: var(--space-3); background: var(--color-ground); }
 .drop__label { font-size: var(--font-size-lg); }
+.drop__question { display: grid; gap: var(--space-3); max-width: 34rem; }
 .drop__hint { color: var(--color-muted); font-size: var(--font-size); }
 @media (prefers-reduced-motion: reduce) { .drop__head { transition: none; } }
 @media (hover: none) { .drop__hint { display: none; } }

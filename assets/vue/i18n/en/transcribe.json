@@ -10,6 +10,10 @@
     "working": "Writing the tab",
     "progress": "Writing the tab, {percent} %",
     "detectTuning": "Find the tuning for me",
+    "confirmTuning": "Is this how your guitar is tuned?",
+    "whyConfirm": "The tab is only right in the right tuning, and a low tuning is hard to hear. Choose yours if it is another one.",
+    "openTab": "Yes, open the tab",
+    "writeAgain": "Write the tab in this tuning",
     "private": "The recording stays on this device. A guitar alone works better than a whole band.",
     "untrained": "The trained model could not fully start in this browser, so a simpler engine is helping out. Expect more mistakes in the notes and in their strings.",
     "problem": {

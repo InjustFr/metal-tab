@@ -10,6 +10,10 @@
     "working": "Écriture de la tab",
     "progress": "Écriture de la tab, {percent} %",
     "detectTuning": "Trouver l’accordage",
+    "confirmTuning": "Votre guitare est-elle accordée ainsi ?",
+    "whyConfirm": "La tab n’est juste que dans le bon accordage, et un accordage grave est difficile à reconnaître. Choisissez le vôtre s’il est différent.",
+    "openTab": "Oui, ouvrir la tab",
+    "writeAgain": "Écrire la tab dans cet accordage",
     "private": "L’enregistrement reste sur cet appareil. Une guitare seule donne de meilleurs résultats qu’un groupe entier.",
     "untrained": "Le modèle entraîné n’a pas pu démarrer entièrement dans ce navigateur : un moteur plus simple prend le relais. Attendez-vous à plus d’erreurs dans les notes et dans leurs cordes.",
     "problem": {
