@@ -10,7 +10,7 @@
     "input": "Audio input",
     "inputLevel": "Input level",
     "tooLoud": "Too loud, turn the input down",
-    "firstVersion": "This is a first version. On test recordings of lightly driven guitar it usually heard the right notes and put most of them on the right string. It is still weak on bends and palm mutes. With heavy distortion it often picks the wrong string. It does not yet recognise a lowered tuning: choose yours before you add the recording. Check the tab and correct it.",
+    "firstVersion": "This is a first version. On test recordings of lightly driven guitar it usually heard the right notes and put most of them on the right string. It is still weak on bends and palm mutes. With heavy distortion it often picks the wrong string. It often mistakes a lowered tuning for another: check it when the app asks. Check the tab and correct it.",
     "keptHere": "On this page your tabs are kept in this browser only. Clearing its data deletes them. Your recordings never leave your device.",
     "microphone": {
         "refused": "The microphone is blocked. Allow it for this page in your browser, then try again. You can still use an audio file.",

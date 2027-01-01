@@ -10,7 +10,7 @@
     "input": "Entrée audio",
     "inputLevel": "Niveau d’entrée",
     "tooLoud": "Trop fort, baissez l’entrée",
-    "firstVersion": "Ceci est une première version. Sur des enregistrements de test peu saturés, elle a le plus souvent reconnu les bonnes notes et en a placé la plupart sur la bonne corde. Elle reste faible sur les bends et les palm mutes. Avec une forte saturation, elle se trompe souvent de corde. Elle ne reconnaît pas encore un accordage abaissé : choisissez le vôtre avant d’ajouter l’enregistrement. Vérifiez la tab et corrigez-la.",
+    "firstVersion": "Ceci est une première version. Sur des enregistrements de test peu saturés, elle a le plus souvent reconnu les bonnes notes et en a placé la plupart sur la bonne corde. Elle reste faible sur les bends et les palm mutes. Avec une forte saturation, elle se trompe souvent de corde. Elle confond souvent un accordage abaissé avec un autre : vérifiez-le quand l’application vous le demande. Vérifiez la tab et corrigez-la.",
     "keptHere": "Sur cette page, vos tabs sont gardées dans ce navigateur seulement. Effacer ses données les supprime. Vos enregistrements ne quittent jamais votre appareil.",
     "microphone": {
         "refused": "Le micro est bloqué. Autorisez-le pour cette page dans votre navigateur, puis réessayez. Un fichier audio fonctionne sans micro.",
