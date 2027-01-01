@@ -24,6 +24,16 @@ def activations(net: TabNet, item: dict) -> list[np.ndarray]:
     return [out[0].numpy() for out in Exported(net.eval())(values, tuning)]
 
 
+def playing(name: str) -> str:
+    if name.endswith(("_comp", "_solo")):
+        return name.rsplit("_", 1)[1]
+    return name.split("@")[0].rsplit("-", 1)[1] if "_techniques-" in name else name.split("_", 1)[1].split("-")[0]
+
+
+def by_playing(items: list[dict]) -> list[dict]:
+    return [{**item, "group": f"{item['group']}-{playing(item['name'].split('__')[1])}"} for item in items]
+
+
 def scores(items: list[dict], outputs: list[list[np.ndarray]], onset: float, sustain: float) -> dict[str, dict[str, float]]:
     rows: dict = defaultdict(lambda: defaultdict(list))
     for item, out in zip(items, outputs, strict=True):
@@ -53,3 +63,5 @@ if __name__ == "__main__":
         if any(item["group"].startswith(prefix) for item in held):
             threshold, table = sweep(held, made, prefix)
             print(prefix, threshold, show(table))
+            if prefix == "real":
+                print("\n".join(show({group: row}) for group, row in sorted(scores(by_playing(held), made, threshold, 0.4).items())))

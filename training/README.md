@@ -16,6 +16,7 @@ uv run python evalset.py
 uv run python shards.py --prefix c --count 300 --workers 3
 uv run python train.py <name> --prefixes c --steps 4000
 uv run python evaluate.py /home/user/runs/<name>.pt
+uv run python whole.py /home/user/runs/<name>.pt <onset threshold>
 uv run python export.py /home/user/runs/<name>.pt <onset threshold> '<scores as JSON>'
 ```
 
