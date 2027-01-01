@@ -32,6 +32,6 @@ export function createLocalEngine(model: NoteModel): Engine {
     return {
         transcriber: createTranscriber(yieldingModel),
         coach: createCoach(yieldingModel),
-        usesTrainedModel: () => Promise.resolve(model.isTrained),
+        usesTrainedModel: () => Promise.resolve(model.isTrained && model.hearStrings !== undefined),
     };
 }

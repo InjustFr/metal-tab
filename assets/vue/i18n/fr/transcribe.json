@@ -11,7 +11,7 @@
     "progress": "Écriture de la tab, {percent} %",
     "detectTuning": "Trouver l’accordage",
     "private": "L’enregistrement reste sur cet appareil. Une guitare seule donne de meilleurs résultats qu’un groupe entier.",
-    "untrained": "Le modèle entraîné n’a pas pu démarrer dans ce navigateur : un moteur plus simple écoute à sa place. Attendez-vous à plus d’erreurs, surtout dans les accords.",
+    "untrained": "Le modèle entraîné n’a pas pu démarrer entièrement dans ce navigateur : un moteur plus simple prend le relais. Attendez-vous à plus d’erreurs dans les notes et dans leurs cordes.",
     "problem": {
         "unreadable": "Ce fichier n’a pas pu être lu comme du son. Essayez un fichier MP3, WAV, FLAC ou OGG.",
         "failed": "La tab n’a pas pu être écrite. Votre enregistrement est toujours là.",

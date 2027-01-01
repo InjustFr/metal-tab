@@ -83,6 +83,13 @@ describe('createEngine', () => {
         expect(painted).toBeGreaterThan(1);
     }, 20_000);
 
+    it('reports the trained model only when both of its parts started', async () => {
+        const trained = { ...createHarmonicModel(), isTrained: true };
+        const hearStrings = (): Promise<Float32Array> => Promise.resolve(new Float32Array(0));
+        expect(await createLocalEngine(trained).usesTrainedModel()).toBe(false);
+        expect(await createLocalEngine({ ...trained, hearStrings }).usesTrainedModel()).toBe(true);
+    });
+
     it('passes a failure of the engine on', async () => {
         const live = createEngine(() => new SameThreadWorker()).coach.listen(riff, ENGINE_SAMPLE_RATE);
         const other = createEngine(() => new SameThreadWorker());

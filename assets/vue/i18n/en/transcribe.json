@@ -11,7 +11,7 @@
     "progress": "Writing the tab, {percent} %",
     "detectTuning": "Find the tuning for me",
     "private": "The recording stays on this device. A guitar alone works better than a whole band.",
-    "untrained": "The trained model could not start in this browser, so a simpler engine is listening. Expect more mistakes, above all in chords.",
+    "untrained": "The trained model could not fully start in this browser, so a simpler engine is helping out. Expect more mistakes in the notes and in their strings.",
     "problem": {
         "unreadable": "This file could not be read as audio. Try an MP3, WAV, FLAC or OGG file.",
         "failed": "The tab could not be written. Your recording is still here.",
