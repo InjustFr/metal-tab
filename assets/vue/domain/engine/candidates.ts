@@ -11,7 +11,7 @@ export interface Candidate {
     readonly evidence: readonly number[];
 }
 
-const FAINTEST_START = 0.08;
+const FAINTEST_START = 0.02;
 const PEAK_REACH = 3;
 const LONGEST_GAP = 3;
 const SHORTEST_NOTE = 3;

@@ -7,9 +7,10 @@ import { matchPitches } from './matching.ts';
 const ON_TIME_MS = 50;
 const CLEARLY_OFF_MS = 60;
 const SURE = 0.5;
-const SURELY_PLAYED = 0.7;
+const SURELY_PLAYED = 0.8;
 const SAME_MOMENT = 0.1;
 const SILENT = 0.3;
+const TRACE = 0.05;
 const ATTACK = 0.03;
 const CONFUSABLE = [0, 7, 12, 19, 24, 28, 31];
 
@@ -29,7 +30,7 @@ function timed(note: ExpectedNote, heard: HeardNote, latency: number): NoteMark 
 
 function unheard(note: ExpectedNote, sounding: number): NoteMark {
     return {
-        noteIndex: note.noteIndex, mark: 'missed', unsure: sounding >= SILENT,
+        noteIndex: note.noteIndex, mark: 'missed', unsure: sounding >= TRACE,
         deviationMs: null, heardPitch: null, heardString: null, confidence: 1 - sounding,
     };
 }

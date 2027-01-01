@@ -17,7 +17,7 @@ export interface Heard {
     sounding(pitch: number, from: number, to: number): number;
 }
 
-const FAINT_SHARE = 0.4;
+const FAINT_SHARE = 0.1;
 
 function likeliestString(evidence: readonly number[]): number | null {
     const best = Math.max(...evidence);

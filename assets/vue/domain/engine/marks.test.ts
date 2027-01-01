@@ -27,7 +27,13 @@ describe('markTake', () => {
 
     it('keeps quiet about a note that the tab does not hold when it may not exist', () => {
         const notes = [expected(0, 60), expected(2, 62)];
-        expect(markTake(notes, heard([[0, 60], [1, 66], [2, 62]], 0.6), 0).extras).toEqual([]);
+        expect(markTake(notes, heard([[0, 60], [1, 66], [2, 62]], 0.75), 0).extras).toEqual([]);
+    });
+
+    it('doubts a missed note as soon as a trace of it sounds', () => {
+        const trace = (share: number): Heard => ({ ...heard([]), sounding: () => share });
+        expect(markTake([expected(0, 60)], trace(0.1), 0).marks[0]).toMatchObject({ mark: 'missed', unsure: true });
+        expect(markTake([expected(0, 60)], trace(0.01), 0).marks[0]).toMatchObject({ mark: 'missed', unsure: false });
     });
 
     it('takes the pitches of a written bend for the bend', () => {
