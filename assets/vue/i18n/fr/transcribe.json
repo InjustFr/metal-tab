@@ -1,0 +1,19 @@
+{
+    "title": "Transformez une guitare saturée en tablature",
+    "lead": "Donnez une piste de guitare, ou jouez le riff maintenant. Vous obtenez les cordes et les cases, vous corrigez si besoin, puis vous jouez et voyez chaque note en retard ou fausse.",
+    "chooseFile": "Choisir un fichier audio",
+    "record": "Enregistrer ma guitare",
+    "dropHere": "ou déposez un fichier ici",
+    "stopRecording": "Arrêter et écrire la tab",
+    "recording": "Enregistrement {time}",
+    "takeName": "Mon enregistrement",
+    "working": "Écriture de la tab",
+    "progress": "Écriture de la tab, {percent} %",
+    "detectTuning": "Trouver l’accordage",
+    "private": "L’enregistrement reste sur cet appareil. Une guitare seule donne de meilleurs résultats qu’un groupe entier.",
+    "problem": {
+        "unreadable": "Ce fichier n’a pas pu être lu comme du son. Essayez un fichier MP3, WAV, FLAC ou OGG.",
+        "failed": "La tab n’a pas pu être écrite. Votre enregistrement est toujours là.",
+        "silent": "Aucune note de guitare entendue dans cet enregistrement. Vérifiez qu’il n’est pas muet, ou essayez-en un autre."
+    }
+}

@@ -169,7 +169,7 @@ export default [
     },
     {
         ...applicationCode,
-        languageOptions: { parserOptions: { project: './tsconfig.json', tsconfigRootDir: import.meta.dirname, extraFileExtensions: ['.vue'] } },
+        languageOptions: { parserOptions: { project: './eslint.tsconfig.json', tsconfigRootDir: import.meta.dirname, extraFileExtensions: ['.vue'] } },
         plugins: { app: { rules: { 'no-double-assertion': doubleAssertion } } },
         rules: {
             ...strictTypedRules,

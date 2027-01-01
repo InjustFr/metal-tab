@@ -1,0 +1,47 @@
+:root {
+    --color-ground: oklch(0.185 0.006 150);
+    --color-raised: oklch(0.235 0.007 150);
+    --color-hover: oklch(0.29 0.008 150);
+    --color-line: oklch(0.36 0.009 150);
+    --color-edge: oklch(0.58 0.01 130);
+    --color-muted: oklch(0.76 0.012 110);
+    --color-text: oklch(0.94 0.01 95);
+    --color-on-text: oklch(0.2 0.006 150);
+    --color-refused: oklch(0.76 0.13 25);
+    --color-veil: oklch(0 0 0 / 0.6);
+
+    --string-plain: oklch(0.72 0.012 220);
+    --string-wound: oklch(0.63 0.06 75);
+
+    --mark-right: #3f9e6b;
+    --mark-early: #4f93da;
+    --mark-late: #e2762a;
+    --mark-wrong: #e0585a;
+    --mark-unsure: #a5a89f;
+    --mark-missed: #ece8dc;
+    --mark-extra: #c9c4b5;
+    --color-on-mark: #10130f;
+
+    --font-body: 'Archivo Variable', sans-serif;
+    --font-size-sm: 0.875rem;
+    --font-size: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-12: 3rem;
+
+    --radius: 0.25rem;
+    --target: 2.75rem;
+    --page: 80rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+
+    --z-menu: 30;
+    --z-dialog: 40;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

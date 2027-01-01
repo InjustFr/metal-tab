@@ -5,5 +5,5 @@
 - **T3** A note is `{start, end, string, fret, palmMuted, bend, confidence}`. Times are seconds from the start of the recording. `bend` is the highest rise in semitones, 0 when there is none. `confidence` is between 0 and 1.
 - **T4** Strings are numbered from 1. Frets run from 0 to 24. Two notes of one string never overlap.
 - **T5** The pitch of a note is its string's open pitch plus its fret.
-- **T6** The player can correct a note, a tuning, and can delete or add notes. A corrected note has confidence 1.
+- **T6** The player can correct a note, a tuning, and can delete or add notes. A corrected note has confidence 1. When the tuning is corrected every note keeps its pitch and moves to the nearest free string that can play it; a tuning that cannot play every note is refused.
 - **T7** A tab is private to the player who made it.

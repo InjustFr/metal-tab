@@ -1,0 +1,19 @@
+{
+    "title": "Turn a distorted guitar recording into a tab",
+    "lead": "Give it a guitar track, or play the riff now. You get the strings and frets, you correct them if needed, then you play along and see every late or wrong note.",
+    "chooseFile": "Choose an audio file",
+    "record": "Record my guitar",
+    "dropHere": "or drop a file here",
+    "stopRecording": "Stop and write the tab",
+    "recording": "Recording {time}",
+    "takeName": "My recording",
+    "working": "Writing the tab",
+    "progress": "Writing the tab, {percent} %",
+    "detectTuning": "Find the tuning for me",
+    "private": "The recording stays on this device. A guitar alone works better than a whole band.",
+    "problem": {
+        "unreadable": "This file could not be read as audio. Try an MP3, WAV, FLAC or OGG file.",
+        "failed": "The tab could not be written. Your recording is still here.",
+        "silent": "No guitar note was heard in this recording. Check that it is not silent, or try another one."
+    }
+}

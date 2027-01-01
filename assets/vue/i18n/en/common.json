@@ -1,0 +1,20 @@
+{
+    "menu": "Menu",
+    "newTab": "New tab",
+    "myTabs": "My tabs",
+    "signIn": "Sign in",
+    "signOut": "Sign out ({email})",
+    "language": "Language",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "input": "Audio input",
+    "inputLevel": "Input level",
+    "tooLoud": "Too loud, turn the input down",
+    "firstVersion": "This is a first version. It has no trained model yet, and nobody has measured how accurate it is: expect wrong notes and correct them on the tab.",
+    "keptHere": "On this page your tabs are kept in this browser only. Clearing its data deletes them. Your recordings never leave your device.",
+    "microphone": {
+        "refused": "The microphone is blocked. Allow it for this page in your browser, then try again. You can still use an audio file.",
+        "absent": "No microphone or audio interface found. Plug one in and try again, or use an audio file.",
+        "failed": "The microphone could not be used. Close other programs that are using it, then try again."
+    }
+}

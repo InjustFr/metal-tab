@@ -1,0 +1,37 @@
+{
+    "title": "Entraînement",
+    "start": "Jouer avec la tab",
+    "startLoop": "Jouer la boucle",
+    "stop": "Arrêter",
+    "withRecording": "Entendre l’enregistrement",
+    "headphones": "Mettez un casque, sinon le micro entendra l’enregistrement à votre place.",
+    "hint": "Un décompte de 3 secondes part de la tête de lecture, puis jouez les notes quand elles arrivent sur la ligne.",
+    "countIn": "Départ dans {count}",
+    "listening": "À l’écoute, {count} notes entendues",
+    "judging": "Vérification de la prise…",
+    "share": "{share} % de notes justes",
+    "nothingJudged": "Rien n’a pu être jugé. Vérifiez le niveau d’entrée et rejouez.",
+    "latency": "Retard de votre matériel, déjà retiré : {delay} ms.",
+    "remarks": "Notes à revoir",
+    "place": "corde {string}, case {fret}",
+    "heard": "entendu {pitch}",
+    "otherString": "sonnait comme la corde {string}",
+    "verdict": {
+        "right": "Juste",
+        "early": "En avance",
+        "late": "En retard",
+        "wrong": "Fausse",
+        "missed": "Manquée",
+        "unsure": "Pas sûr"
+    },
+    "count": {
+        "right": "{n} juste | {n} justes",
+        "early": "{n} en avance",
+        "late": "{n} en retard",
+        "wrong": "{n} fausse | {n} fausses",
+        "missed": "{n} manquée | {n} manquées",
+        "unsure": "{n} incertaine | {n} incertaines",
+        "extra": "{n} en trop"
+    },
+    "past": "Prises passées"
+}

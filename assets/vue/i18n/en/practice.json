@@ -1,0 +1,37 @@
+{
+    "title": "Practice",
+    "start": "Play along",
+    "startLoop": "Play the loop",
+    "stop": "Stop",
+    "withRecording": "Hear the recording",
+    "headphones": "Wear headphones, or the microphone will hear the recording instead of you.",
+    "hint": "You get a 3 second count-in from the playhead, then play the notes as they reach the line.",
+    "countIn": "Starting in {count}",
+    "listening": "Listening, {count} notes heard",
+    "judging": "Checking your take…",
+    "share": "{share} % right",
+    "nothingJudged": "Nothing could be judged. Check the input level and play again.",
+    "latency": "Delay of your device, already taken out: {delay} ms.",
+    "remarks": "Notes to look at",
+    "place": "string {string}, fret {fret}",
+    "heard": "heard {pitch}",
+    "otherString": "sounded like string {string}",
+    "verdict": {
+        "right": "Right",
+        "early": "Early",
+        "late": "Late",
+        "wrong": "Wrong",
+        "missed": "Missed",
+        "unsure": "Not sure"
+    },
+    "count": {
+        "right": "{n} right",
+        "early": "{n} early",
+        "late": "{n} late",
+        "wrong": "{n} wrong",
+        "missed": "{n} missed",
+        "unsure": "{n} not sure",
+        "extra": "{n} extra"
+    },
+    "past": "Past takes"
+}

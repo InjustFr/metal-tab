@@ -1,0 +1,38 @@
+import { ref, shallowRef } from 'vue';
+import type { Tab, Tuning } from '../domain/engine/contract.ts';
+import { readRecording, type Recording } from '../infrastructure/recording.ts';
+import { useServices } from './services.ts';
+
+export type TranscriptionProblem = 'unreadable' | 'failed' | 'silent';
+
+export function useTranscription(onTab: (tab: Tab, recording: Recording) => void) {
+    const { engine } = useServices();
+    const progress = ref<number | null>(null);
+    const problem = ref<TranscriptionProblem | null>(null);
+    const current = shallowRef<Recording | null>(null);
+
+    async function transcribe(recording: Recording, tuning: Tuning | null): Promise<void> {
+        progress.value = 0;
+        problem.value = null;
+        current.value = recording;
+        try {
+            const tab = await engine.transcriber.transcribe(recording.samples, recording.sampleRate, tuning ? { tuning } : {}, (share) => { progress.value = share; });
+            if (tab.notes.length === 0) problem.value = 'silent';
+            else onTab(tab, recording);
+        } catch {
+            problem.value = 'failed';
+        } finally {
+            progress.value = null;
+        }
+    }
+
+    async function transcribeFile(file: File, tuning: Tuning | null): Promise<void> {
+        progress.value = 0;
+        const recording = await readRecording(file).catch(() => null);
+        if (recording) return transcribe(recording, tuning);
+        progress.value = null;
+        problem.value = 'unreadable';
+    }
+
+    return { progress, problem, current, transcribe, transcribeFile };
+}

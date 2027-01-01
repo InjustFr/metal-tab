@@ -35,6 +35,8 @@ export class TabRefusal extends Error {
 
 export type NoteChange = Partial<Pick<TabNote, 'start' | 'end' | 'string' | 'fret' | 'palmMuted' | 'bend'>>;
 
+const onNeck = (fret: number): boolean => Number.isInteger(fret) && fret >= 0 && fret <= HIGHEST_FRET;
+
 const openPitch = (tuning: Tuning, string: number): number => {
     const pitch = tuning[string - 1];
     if (pitch === undefined) throw new TabRefusal('outOfNeck');
@@ -43,10 +45,15 @@ const openPitch = (tuning: Tuning, string: number): number => {
 
 export const pitchOf = (tuning: Tuning, note: Pick<TabNote, 'string' | 'fret'>): number => openPitch(tuning, note.string) + note.fret;
 
+export function samePitchOn(tuning: Tuning, note: Pick<TabNote, 'string' | 'fret'>, string: number): number | null {
+    const open = tuning[string - 1];
+    if (open === undefined) return null;
+    const fret = pitchOf(tuning, note) - open;
+    return onNeck(fret) ? fret : null;
+}
+
 const collides = (note: TabNote, other: TabNote): boolean =>
     other.string === note.string && other.start < note.end && note.start < other.end;
-
-const onNeck = (fret: number): boolean => Number.isInteger(fret) && fret >= 0 && fret <= HIGHEST_FRET;
 
 const withNote = (tab: Tab, others: readonly TabNote[], note: TabNote): Tab => {
     openPitch(tab.tuning, note.string);

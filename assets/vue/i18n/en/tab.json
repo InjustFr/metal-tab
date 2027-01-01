@@ -1,0 +1,62 @@
+{
+    "name": "Name of the tab",
+    "tuning": "Tuning",
+    "save": "Save",
+    "signInToSave": "Sign in to save",
+    "status": {
+        "saving": "Saving…",
+        "saved": "Saved",
+        "failed": "Not saved. Check your connection and save again."
+    },
+    "staff": "Tab, {notes} notes. Left and right arrows go from note to note, space plays. On a note: digits change the fret, up and down change the string, P palm mutes, Delete removes, N adds a note, Z undoes.",
+    "transport": "Playback",
+    "toStart": "Back to the start",
+    "play": "Play",
+    "pause": "Pause",
+    "position": "Position",
+    "speed": "Speed",
+    "loopFrom": "Loop from here",
+    "loopTo": "Loop to here",
+    "loopClear": "Stop looping",
+    "attach": "Add the recording",
+    "silent": "Recordings are not saved, so this tab plays without sound.",
+    "failure": {
+        "recording": "This file could not be read as audio.",
+        "takes": "Your past takes could not be saved or loaded. Check your connection."
+    },
+    "mode": "What to do with the tab",
+    "modes": {
+        "correct": "Correct",
+        "practise": "Practise",
+        "text": "Text tab"
+    },
+    "editor": "Note corrections",
+    "addNote": "Add a note at the playhead",
+    "undo": "Undo",
+    "pickNote": "Tap a note to correct it. A dotted ring with a question mark means the note is uncertain.",
+    "noteIs": "{pitch}, string {string}, fret {fret}, at {time}",
+    "unsureNote": "This note is uncertain.",
+    "fret": "Fret {fret}",
+    "fretDown": "One fret down",
+    "fretUp": "One fret up",
+    "thinner": "Same note, thinner string",
+    "thicker": "Same note, thicker string",
+    "palmMute": "Palm mute",
+    "bend": "Bend",
+    "noBend": "No bend",
+    "bendOf": "Bend {size}",
+    "sooner": "10 ms sooner",
+    "later": "10 ms later",
+    "removeNote": "Delete the note",
+    "refusal": {
+        "overlap": "Another note is already sounding on that string at that moment.",
+        "outOfNeck": "That is outside the neck: frets go from 0 to 24.",
+        "unplayable": "Some notes of this tab cannot be played in that tuning."
+    },
+    "text": "Text tab",
+    "copy": "Copy the tab",
+    "copied": "Copied",
+    "refused": "The browser refused to copy. The text is selected: copy it with your keyboard or a long press.",
+    "cannotOpen": "This tab could not be opened. It may have been deleted.",
+    "opening": "Opening the tab…"
+}

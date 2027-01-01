@@ -1,0 +1,62 @@
+{
+    "name": "Nom de la tab",
+    "tuning": "Accordage",
+    "save": "Enregistrer",
+    "signInToSave": "Se connecter pour enregistrer",
+    "status": {
+        "saving": "Enregistrement…",
+        "saved": "Enregistrée",
+        "failed": "Pas enregistrée. Vérifiez votre connexion et recommencez."
+    },
+    "staff": "Tablature, {notes} notes. Les flèches gauche et droite vont de note en note, espace lance la lecture. Sur une note : les chiffres changent la case, haut et bas changent la corde, P étouffe, Suppr efface, N ajoute une note, Z annule.",
+    "transport": "Lecture",
+    "toStart": "Revenir au début",
+    "play": "Lire",
+    "pause": "Pause",
+    "position": "Position",
+    "speed": "Vitesse",
+    "loopFrom": "Boucler d’ici",
+    "loopTo": "Boucler jusqu’ici",
+    "loopClear": "Arrêter la boucle",
+    "attach": "Ajouter l’enregistrement",
+    "silent": "Les enregistrements ne sont pas gardés : cette tab défile sans son.",
+    "failure": {
+        "recording": "Ce fichier n’a pas pu être lu comme du son.",
+        "takes": "Vos prises n’ont pas pu être enregistrées ou chargées. Vérifiez votre connexion."
+    },
+    "mode": "Que faire de la tab",
+    "modes": {
+        "correct": "Corriger",
+        "practise": "S’entraîner",
+        "text": "Tab en texte"
+    },
+    "editor": "Correction des notes",
+    "addNote": "Ajouter une note ici",
+    "undo": "Annuler",
+    "pickNote": "Touchez une note pour la corriger. Un cercle pointillé avec un point d’interrogation signale une note incertaine.",
+    "noteIs": "{pitch}, corde {string}, case {fret}, à {time}",
+    "unsureNote": "Cette note est incertaine.",
+    "fret": "Case {fret}",
+    "fretDown": "Une case plus bas",
+    "fretUp": "Une case plus haut",
+    "thinner": "Même note, corde plus fine",
+    "thicker": "Même note, corde plus grosse",
+    "palmMute": "Étouffée (palm mute)",
+    "bend": "Bend",
+    "noBend": "Sans bend",
+    "bendOf": "Bend {size}",
+    "sooner": "10 ms plus tôt",
+    "later": "10 ms plus tard",
+    "removeNote": "Supprimer la note",
+    "refusal": {
+        "overlap": "Une autre note sonne déjà sur cette corde à ce moment.",
+        "outOfNeck": "C’est hors du manche : les cases vont de 0 à 24.",
+        "unplayable": "Certaines notes de cette tab sont injouables dans cet accordage."
+    },
+    "text": "Tab en texte",
+    "copy": "Copier la tab",
+    "copied": "Copiée",
+    "refused": "Le navigateur a refusé la copie. Le texte est sélectionné : copiez-le au clavier ou par appui long.",
+    "cannotOpen": "Cette tab n’a pas pu être ouverte. Elle a peut-être été supprimée.",
+    "opening": "Ouverture de la tab…"
+}

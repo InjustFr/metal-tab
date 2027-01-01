@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Tab, TabNote } from './engine/contract.ts';
-import { addNote, correctNote, pitchOf, removeNote, retune, STANDARD_TUNING, TabRefusal } from './tab.ts';
+import { addNote, correctNote, pitchOf, removeNote, retune, STANDARD_TUNING, TabRefusal, samePitchOn } from './tab.ts';
 
 const note = (over: Partial<TabNote> = {}): TabNote => ({ start: 1, end: 1.5, string: 6, fret: 0, palmMuted: false, bend: 0, confidence: 0.4, ...over });
 const tab = (...notes: TabNote[]): Tab => ({ tuning: STANDARD_TUNING, notes });
@@ -59,5 +59,11 @@ describe('retuning', () => {
 
     it('refuses a tuning that cannot play every note', () => {
         expect(() => retune(tab(note({ fret: 0 })), [64, 59, 55, 50, 45, 42])).toThrow(new TabRefusal('unplayable'));
+    });
+
+    it('finds the same pitch on another string, when the neck allows it', () => {
+        expect(samePitchOn(STANDARD_TUNING, { string: 6, fret: 7 }, 5)).toBe(2);
+        expect(samePitchOn(STANDARD_TUNING, { string: 6, fret: 2 }, 5)).toBeNull();
+        expect(samePitchOn(STANDARD_TUNING, { string: 6, fret: 2 }, 7)).toBeNull();
     });
 });

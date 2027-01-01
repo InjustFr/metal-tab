@@ -1,0 +1,14 @@
+{
+    "loading": "Loading your tabs…",
+    "empty": "You have no tabs yet.",
+    "first": "Make the first one",
+    "notes": "{n} note | {n} notes",
+    "remove": "Delete {name}",
+    "removeTitle": "Delete {name}?",
+    "removeText": "The tab and its past takes are deleted for good.",
+    "removeAction": "Delete the tab",
+    "failure": {
+        "list": "Your tabs could not be loaded.",
+        "remove": "The tab could not be deleted. Try again."
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "loading": "Chargement de vos tabs…",
+    "empty": "Vous n’avez pas encore de tab.",
+    "first": "Créer la première",
+    "notes": "{n} note | {n} notes",
+    "remove": "Supprimer {name}",
+    "removeTitle": "Supprimer {name} ?",
+    "removeText": "La tab et ses prises sont supprimées pour de bon.",
+    "removeAction": "Supprimer la tab",
+    "failure": {
+        "list": "Vos tabs n’ont pas pu être chargées.",
+        "remove": "La tab n’a pas pu être supprimée. Réessayez."
+    }
+}

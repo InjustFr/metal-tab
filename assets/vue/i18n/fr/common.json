@@ -1,0 +1,20 @@
+{
+    "menu": "Menu",
+    "newTab": "Nouvelle tab",
+    "myTabs": "Mes tabs",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter ({email})",
+    "language": "Langue",
+    "cancel": "Annuler",
+    "retry": "Réessayer",
+    "input": "Entrée audio",
+    "inputLevel": "Niveau d’entrée",
+    "tooLoud": "Trop fort, baissez l’entrée",
+    "firstVersion": "Ceci est une première version. Elle n’a pas encore de modèle entraîné et personne n’a mesuré sa précision : attendez-vous à des notes fausses et corrigez-les sur la tab.",
+    "keptHere": "Sur cette page, vos tabs sont gardées dans ce navigateur seulement. Effacer ses données les supprime. Vos enregistrements ne quittent jamais votre appareil.",
+    "microphone": {
+        "refused": "Le micro est bloqué. Autorisez-le pour cette page dans votre navigateur, puis réessayez. Un fichier audio fonctionne sans micro.",
+        "absent": "Aucun micro ni interface audio trouvés. Branchez-en un et réessayez, ou utilisez un fichier audio.",
+        "failed": "Le micro n’a pas pu être utilisé. Fermez les autres programmes qui s’en servent, puis réessayez."
+    }
+}
