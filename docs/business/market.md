@@ -40,7 +40,7 @@ None of those we looked at says it makes a tab from your own recording **and** m
 
 ## Running both rivals on ten songs
 
-**Ask first.** Songsterr's [terms](https://www.songsterr.com/terms) forbid using its tabs "to train, fine-tune or evaluate AI models". Klangio's [terms](https://klang.io/terms/) allow "private, non-commercial purposes" only. A published comparison needs a written yes from each, or a lawyer's opinion.
+**Ask first.** Songsterr's [terms](https://www.songsterr.com/terms) forbid using its tabs "to train, fine-tune or evaluate AI models". Klangio's [terms](https://klang.io/terms/) (12.4) allow "private, non-commercial purposes", and commercial use only for "original musical compositions created by the user" from a full, not a demo, transcription: our own songs may fit, which Klangio should confirm. A published comparison needs a written yes from each, or a lawyer's opinion.
 
 1. Write to both and keep the answers.
 2. Pick ten recordings we have the right to upload, never seen by the builders.
