@@ -72,7 +72,7 @@ Re-amped direct signal (`--reamp`), **synthetic tone, not a score**: GuitarSet 5
 "Same guitar" is an upper bound: the ear is tuned on that guitar and tested on frets it never heard from it. `e1` trained on P1, so its direct numbers are flattering. High gain is drive 1.5 for `e1`, 1.0 and 1.5 for the same guitar.
 
 - The cue survives on sustained notes, and is faint on palm mutes even without an amp.
-- It does not carry to an unheard guitar. Tuned on re-amped GuitarSet, the ear scores 34 to 50 on P1 and 46 on the RAT; with P1 added, 49 on the RAT; with the RAT added, 58 on P1 single notes, 46 on scales, 38 on palm mutes.
+- It does not carry to an unheard guitar. Tuned on re-amped GuitarSet, the ear scores 33 to 50 on P1 and 46 on the RAT; with P1 added, 49 on the RAT; with the RAT added, 58 on P1 single notes, 46 on scales, 38 on palm mutes.
 - GuitarSet misleads: the same tuning brings player 04 from 58 to 83 on solos, but naming the usual string of each pitch among the other players already gives 77, and they share one guitar.
 - At high gain `e1` says 0.59 on P1 where it is right 41 % of the time. With true notes and the engine's fingering, its evidence makes player 04 worse than no evidence on chords (79 against 91). Raised to the power 0.3, it gives 91 on chords and 88 on solos instead of 79 and 80, and costs P1 single notes 11 points on direct signal: it should be softened only when the gain is high.
 
