@@ -16,7 +16,7 @@ Checked on 1 January 2027, on the source's own page unless marked *unverified*.
 | [Guitar-TECHS](https://zenodo.org/records/14963133), 5 h electric: direct signal, amp, rooms | CC BY 4.0 | yes | **yes** | strings, palm mutes, bends, harmonics |
 | [EGFxSet](https://zenodo.org/records/7044411), every note of a 22-fret guitar, 12 effects | CC BY 4.0 | yes, in the file name | **yes** | string colour, single notes |
 | [EGSet12](https://zenodo.org/records/11406378), 12 electric solos, 6 min | CC BY 4.0 | yes | **yes** | checking while building |
-| [EG-IPT](https://zenodo.org/records/15205644), 28 h of single notes through a 5150 and a Mesa 4x12 | CC BY 4.0 | no | **yes** | real high-gain sound, techniques |
+| [EG-IPT](https://zenodo.org/records/15205644), 28 h of single notes through a 5150 and a Mesa 4x12 | CC BY 4.0 | the string, says its paper; files not checked | **yes** | real high-gain sound, techniques |
 | [EGDB-PG](https://zenodo.org/records/19789500), 2 h of playing through 256 amp presets | CC BY 4.0 | not stated on the page | **yes**, with a doubt: see below | distorted notes |
 | [GuitarJam](https://huggingface.co/datasets/Julian-br/GuitarJam), 2.5 h clean direct signal | CC0 | none | **yes** | sound without labels |
 | [AG-PT-set](https://zenodo.org/records/10159492), 16 h acoustic techniques | CC BY 4.0 | not stated | **yes** | techniques |
@@ -41,6 +41,25 @@ Checked on 1 January 2027, on the source's own page unless marked *unverified*.
 | `P2_scales` Gb | 256 | 10 |
 
 The other six P2 scales have 3 to 6 each, and the twelve P1 scales have one in all. Development scores are given with and without the six. Labels are not repaired. `P2_techniques` Bendings has 22 labels for 174 seconds and at least 11 struck places without one, so its score says little. To repeat: `training/unlabelled.py`.
+
+## Lowered tunings
+
+Real guitars tuned down, to test how the app chooses a tuning. Nothing found under a usable licence has both a lowered tuning and string or fret labels: these recordings test the tuning, not the strings.
+
+| Source | Tunings | Length | String and fret labels | Licence | Usable |
+|---|---|---|---|---|---|
+| [Guitar riffs in Drop C and D Standard](https://archive.org/details/riff-c-a-120-04-audio-audio-02) | drop C, and D standard by the title | 13 min, 46 short files; the first is drums | none | CC0 | **yes** |
+| [Surplus Stems](https://archive.org/search?query=title%3A%22surplus+stems%22), 99 songs | by the title: D# 27 songs, C 19, A# 9, E 1, none given 43 | 3 h with a letter, 2 h with a direct signal | none | "royalty free for personal or commercial use", Public Domain Mark | **yes**, with a doubt: see below |
+| [Skaro's Decay](https://archive.org/details/DX-SkarosDecay), full mixes with synths | drop B | 52 min | none | CC BY 4.0 | **yes**, as hard mixes only |
+| [Mors Geometrica](https://archive.org/details/DX-MorsGeometrica), by the same musician, full mixes | drop C | 59 min | none | CC BY 4.0 | **yes**, as hard mixes only |
+| [Cold Space](https://archive.org/details/DX-ColdSpace), same musician | drop C | 55 min | none | CC BY 4.0 | no: built on the riffs of a known album |
+| [GOAT](https://arxiv.org/abs/2509.22655) | drop D, half a step and a whole step down | 44 min | yes | CC BY-NC 4.0, on request | no |
+| EG-IPT, GuitarJam, AG-PT-set | not stated on their pages | – | see above | see above | not for this |
+| [Geoff's Guitar DI](https://github.com/gwaggott/geoffs-guitar-di), single notes with palm mutes | E standard | 366 samples | string and note | CC BY 4.0 | yes, for string colour |
+
+**What the sound says.** Checked on the 46 riff files and on 75 seconds of 12 Surplus Stems songs. The lowest note is C2 in the first 30 riff files; the last 16 show nothing below D2, but hold few low notes, so their D standard is likely, not proven. In Surplus Stems it is the letter of the title in 11 songs, A#1, C2, D#2 or E2; the twelfth, marked C, stops at F2. So the letter gives the lowest string, not the whole tuning: only four songs say more, songs 2, 3 and 4 "C standard" and song 5 "A# standard".
+
+**The doubt on Surplus Stems.** The uploader gives no name, and the Public Domain Mark is a label, not a licence. The permission is the sentence on each page. Use them to test; get a written answer before training on them.
 
 ## Drums, bass and mixes
 
