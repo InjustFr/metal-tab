@@ -45,6 +45,28 @@ describe('saving a tab', () => {
         expect(saved.status.value).toBe('saved');
     });
 
+    it('sends one correction at a time, so that an older one never lands last', async () => {
+        const { library, tab, saved } = saving();
+        await saved.save();
+        const correct = vi.spyOn(library, 'correct').mockImplementation(() => new Promise((resolve) => { setTimeout(resolve, 2000); }));
+        tab.value = { ...empty, tuning: dropD };
+        await vi.advanceTimersByTimeAsync(700);
+        tab.value = empty;
+        await vi.advanceTimersByTimeAsync(1500);
+        expect(correct).toHaveBeenCalledTimes(1);
+        await vi.advanceTimersByTimeAsync(1500);
+        expect(correct).toHaveBeenLastCalledWith(expect.anything(), empty);
+    });
+
+    it('keeps a correction made during the first save', async () => {
+        const { library, tab, id, saved } = saving();
+        const first = saved.save();
+        tab.value = { ...empty, tuning: dropD };
+        await first;
+        await vi.advanceTimersByTimeAsync(700);
+        expect((await library.open(id.value ?? '')).tab.tuning).toEqual(dropD);
+    });
+
     it('loses no correction when the page is left at once', async () => {
         const { library, tab, id, saved, scope } = saving();
         await saved.save();

@@ -59,7 +59,7 @@ final class TakeApiTest extends WebTestCase
     private static function record(KernelBrowser $client, string $id, float $speed, array $marks, array $extras): void
     {
         $client->jsonRequest('POST', '/api/tabs/'.$id.'/takes', ['speed' => $speed, 'latency' => 0.08, 'marks' => $marks, 'extras' => $extras]);
-        self::assertResponseStatusCodeSame(201);
+        self::assertResponseStatusCodeSame(204);
     }
 
     /** @return array<string, mixed> */

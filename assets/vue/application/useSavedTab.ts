@@ -39,6 +39,14 @@ export function useSavedTab(tab: ShallowRef<Tab>, name: Ref<string>, id: Ref<str
         });
     }
 
+    function keepAfterPause(): void {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            if (status.value === 'saving') keepAfterPause();
+            else keepNow();
+        }, QUIET_MS);
+    }
+
     async function save(): Promise<void> {
         if (id.value !== null) {
             keepNow();
@@ -73,10 +81,8 @@ export function useSavedTab(tab: ShallowRef<Tab>, name: Ref<string>, id: Ref<str
         status.value = 'saved';
     }
 
-    watch([tab, name], () => {
-        if (id.value === null) return;
-        clearTimeout(timer);
-        timer = setTimeout(keepNow, QUIET_MS);
+    watch([tab, name, id], () => {
+        if (id.value !== null) keepAfterPause();
     });
 
     window.addEventListener('pagehide', keepNow);

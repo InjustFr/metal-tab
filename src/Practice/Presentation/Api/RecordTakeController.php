@@ -19,6 +19,6 @@ final class RecordTakeController extends AbstractController
     {
         $record($id, $payload->speed, $payload->latency, $payload->marks, $payload->extras);
 
-        return new Response(status: Response::HTTP_CREATED);
+        return new Response(status: Response::HTTP_NO_CONTENT);
     }
 }
