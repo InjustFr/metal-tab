@@ -50,6 +50,16 @@ describe('detectTuning', () => {
         expect(detectTuning(sounding([...riff, ...riff, ...riff, ...riff, [36], [38], [38], [38]]))).toContain(36);
     });
 
+    it('takes a low string that is played only now and then', () => {
+        const low = [[36], ...Array.from({ length: 12 }, () => [38])];
+        expect(detectTuning(sounding([...riff, ...riff, ...low]))).toContain(36);
+    });
+
+    it('takes a low string that sounds for a small part of the piece', () => {
+        const piece = Array.from({ length: 24 }, () => riff).flat();
+        expect(detectTuning(sounding([...piece, [38, 45, 50], [38, 45, 50], [38, 45, 50]]))).toContain(38);
+    });
+
     it('hears an eight-string guitar', () => {
         expect(detectTuning(sounding([[30], [30], [31], [33], [30, 37, 42], [59], [64], [67], [30]]))).toHaveLength(8);
     });
