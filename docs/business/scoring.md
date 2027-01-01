@@ -5,7 +5,7 @@
 - **S3** Goals: 85 % on guitar alone, 80 % on full mixes, at least 15 points above Songsterr and Klangio on the same songs, tuning right on 95 % of songs.
 - **S4** Only real recordings that no builder heard count. Synthetic or re-amped audio is never a score.
 - **S5** A development score is always called a development score.
-- **S6** The scorer also reports the F1 on pitch and start alone, and whether the tuning is right. Neither replaces the score of S2.
+- **S6** The scorer also reports the F1 on pitch and start, the F1 on start alone, and whether the tuning is right. None of them replaces the score of S2.
 - **S7** A recording without a valid tab scores 0 on everything. It is never left out of the mean.
 - **S8** True notes carry the start heard in the audio: the measured delay of the labels is removed first.
 - **S9** A bend or a vibrato is one note, with the fret where it starts. A change of pitch with its own attack is a new note. A fragment shorter than 50 ms that touches its neighbour is a slip of the tracker, not a note.

@@ -19,6 +19,7 @@ class RecordingScore:
     recall: float
     f1: float
     pitch_f1: float
+    start_f1: float
     tuning_right: float
 
 
@@ -64,15 +65,17 @@ def position(note: Note) -> tuple[int, int]:
 
 def score_recording(truth: Tab, predicted: Tab | None) -> RecordingScore:
     if predicted is None:
-        return RecordingScore(0.0, 0.0, 0.0, 0.0, 0.0)
+        return RecordingScore(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     truth_count, predicted_count = len(truth.notes), len(predicted.notes)
     matches = count_matches(starts_by(truth.notes, position), starts_by(predicted.notes, position))
     pitch_matches = count_matches(starts_by(truth.notes, truth.pitch), starts_by(predicted.notes, predicted.pitch))
+    start_matches = count_start_matches([note.start for note in truth.notes], [note.start for note in predicted.notes])
     return RecordingScore(
         precision=ratio(matches, predicted_count, truth_count),
         recall=ratio(matches, truth_count, predicted_count),
         f1=f1_score(matches, truth_count, predicted_count),
         pitch_f1=f1_score(pitch_matches, truth_count, predicted_count),
+        start_f1=f1_score(start_matches, truth_count, predicted_count),
         tuning_right=float(truth.tuning == predicted.tuning),
     )
 

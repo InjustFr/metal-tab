@@ -42,6 +42,11 @@ def test_right_pitch_on_another_string_counts_for_pitch_only():
     assert (score.f1, score.pitch_f1) == (0, 1)
 
 
+def test_wrong_pitch_at_the_right_time_counts_for_start_only():
+    score = score_recording(tab((1.0, 2, 5)), tab((1.0, 2, 6)))
+    assert (score.f1, score.pitch_f1, score.start_f1) == (0, 0, 1)
+
+
 def test_a_true_note_matches_one_predicted_note_at_most():
     score = score_recording(tab((0.0, 6, 0)), tab((0.0, 6, 0), (0.01, 6, 0)))
     assert (score.precision, score.recall) == (0.5, 1)
