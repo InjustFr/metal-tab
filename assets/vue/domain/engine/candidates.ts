@@ -1,3 +1,4 @@
+import { beliefIn } from './belief.ts';
 import {
     FRET_COUNT, LOWEST_PITCH, PITCH_COUNT, STRING_COUNT, type Activations, type Thresholds, type Tuning,
 } from './contract.ts';
@@ -10,6 +11,7 @@ export interface Candidate {
     readonly evidence: readonly number[];
 }
 
+const FAINTEST_START = 0.08;
 const PEAK_REACH = 3;
 const LONGEST_GAP = 3;
 const SHORTEST_NOTE = 3;
@@ -31,9 +33,9 @@ function byPitch(values: Float32Array, frames: number, tuning: Tuning): Float32A
     return summed;
 }
 
-function isStart(onsets: Float32Array, frame: number, pitch: number, threshold: number): boolean {
+function isStart(onsets: Float32Array, frame: number, pitch: number): boolean {
     const value = onsets[frame * PITCH_COUNT + pitch] ?? 0;
-    if (value < threshold) {
+    if (value < FAINTEST_START) {
         return false;
     }
     for (let offset = -PEAK_REACH; offset <= PEAK_REACH; offset += 1) {
@@ -74,12 +76,13 @@ export function findCandidates(activations: Activations, tuning: Tuning, thresho
     for (let pitch = 0; pitch < PITCH_COUNT; pitch += 1) {
         let limit = frames;
         for (let frame = frames - 1; frame >= 0; frame -= 1) {
-            if (isStart(onsets, frame, pitch, thresholds.onset)) {
+            const confidence = isStart(onsets, frame, pitch) ? beliefIn(activations, onsets, frame, pitch + LOWEST_PITCH) : 0;
+            if (confidence >= thresholds.onset) {
                 candidates.push({
                     frame,
                     endFrame: soundingEnd(sounding, frame, pitch, limit, thresholds.sustain),
                     pitch: pitch + LOWEST_PITCH,
-                    confidence: onsets[frame * PITCH_COUNT + pitch] ?? 0,
+                    confidence,
                     evidence: stringEvidence(onset, frame, pitch + LOWEST_PITCH, tuning),
                 });
                 limit = frame;
