@@ -11,6 +11,7 @@ const FIFTH = 7;
 const LOWEST_STANDARD = Math.min(...STANDARD);
 const LEAST_PROOF_FRAMES = 30;
 const LEAST_PROOF_SHARE = 0.02;
+const LOWEST_PROOF_SHARE = 0.2;
 const UNUSED_SEMITONE = 0.5;
 
 function soundingNotes({ frames, pitch }: Activations): readonly Candidate[] {
@@ -44,13 +45,14 @@ function provenFrames(activations: Activations, { frame: start, endFrame, pitch 
 
 function lowestProvenPitch(activations: Activations, notes: readonly Candidate[]): number {
     const sounding = notes.reduce((sum, { frame, endFrame }) => sum + endFrame - frame, 0);
-    const needed = Math.max(LEAST_PROOF_FRAMES, LEAST_PROOF_SHARE * sounding);
-    const lowNotes = notes.filter(({ pitch }) => pitch < LOWEST_STANDARD).sort((a, b) => a.pitch - b.pitch);
-    let proven = 0;
-    return lowNotes.find((note) => {
-        proven += provenFrames(activations, note);
-        return proven >= needed;
-    })?.pitch ?? LOWEST_STANDARD;
+    const proofs = new Map<number, number>();
+    notes.filter(({ pitch }) => pitch < LOWEST_STANDARD).forEach((note) => {
+        proofs.set(note.pitch, (proofs.get(note.pitch) ?? 0) + provenFrames(activations, note));
+    });
+    const proven = [...proofs.values()].reduce((sum, frames) => sum + frames, 0);
+    return proven < Math.max(LEAST_PROOF_FRAMES, LEAST_PROOF_SHARE * sounding)
+        ? LOWEST_STANDARD
+        : Math.min(LOWEST_STANDARD, ...[...proofs].filter(([, frames]) => frames >= LOWEST_PROOF_SHARE * proven).map(([pitch]) => pitch));
 }
 
 export function detectTuning(activations: Activations): Tuning {

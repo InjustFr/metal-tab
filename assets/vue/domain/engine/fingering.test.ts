@@ -14,7 +14,7 @@ function shape(candidates: readonly Candidate[], tuning = STANDARD): readonly st
 
 describe('chooseFingering', () => {
     it('plays a power chord on neighbouring strings', () => {
-        expect(shape([candidate(0, 45), candidate(1, 52), candidate(1, 57)])).toEqual(['5:0', '4:2', '3:2']);
+        expect(shape([candidate(0, 45), candidate(1, 52), candidate(1, 57)])).toEqual(['6:5', '5:7', '4:7']);
         expect(shape([candidate(0, 43), candidate(1, 50), candidate(1, 55)])).toEqual(['6:3', '5:5', '4:5']);
     });
 

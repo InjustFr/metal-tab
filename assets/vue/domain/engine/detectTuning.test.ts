@@ -46,6 +46,10 @@ describe('detectTuning', () => {
         expect(detectTuning(sounding([dropped, moved(3), moved(5), dropped, moved(7), moved(8), dropped]))).toEqual([64, 59, 55, 50, 45, 38]);
     });
 
+    it('follows the lowest of several notes under the standard range', () => {
+        expect(detectTuning(sounding([...riff, ...riff, ...riff, ...riff, [36], [38], [38], [38]]))).toContain(36);
+    });
+
     it('hears an eight-string guitar', () => {
         expect(detectTuning(sounding([[30], [30], [31], [33], [30, 37, 42], [59], [64], [67], [30]]))).toHaveLength(8);
     });

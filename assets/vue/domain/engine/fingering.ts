@@ -27,6 +27,11 @@ const REACHED_FRETS = 3;
 const BEAM = 24;
 const OMITTED = 6;
 const DOUBT = 0.03;
+const USUAL_FRET = 6;
+const USUAL_FRET_PULL = 0.05;
+const MOVED_FRET = 0.3;
+const OPEN_STRING = 0.3;
+const OPEN_STRING_PER_FRET = 0.04;
 
 export function chordsOf(candidates: readonly Candidate[]): readonly (readonly Candidate[])[] {
     const chords: Candidate[][] = [];
@@ -55,7 +60,7 @@ function skippedStrings(placed: readonly Placed[]): number {
 function completed(placed: readonly Placed[], evidenceCost: number): Hand {
     const fretted = placed.map(({ fret }) => fret).filter((fret) => fret > 0);
     const stretch = fretted.length === 0 ? 0 : spanCost(fretted);
-    const height = fretted.reduce((sum, fret) => sum + fret, 0) * 0.02;
+    const height = fretted.reduce((sum, fret) => sum + Math.abs(fret - USUAL_FRET), 0) * USUAL_FRET_PULL;
     return {
         placed,
         cost: evidenceCost + stretch + height + skippedStrings(placed) * 0.4,
@@ -91,11 +96,11 @@ function positionAfter({ lowest, highest }: Hand, position: number): number {
 }
 
 function moveCost(from: number, to: number): number {
-    return Math.abs(to - from) * 0.12;
+    return Math.abs(to - from) * MOVED_FRET;
 }
 
 function openCost({ placed }: Hand, position: number, lowestString: number): number {
-    return placed.filter(({ string, fret }) => fret === 0 && string !== lowestString).length * position * 0.08;
+    return placed.filter(({ string, fret }) => fret === 0 && string !== lowestString).length * (OPEN_STRING + position * OPEN_STRING_PER_FRET);
 }
 
 function bestStep(hand: Hand, beam: readonly Step[], lowestString: number): Step {
