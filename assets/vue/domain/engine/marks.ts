@@ -1,3 +1,4 @@
+import { withChordDoubts } from './chordDoubts.ts';
 import type { ExtraNote, NoteMark, Take } from './contract.ts';
 import type { ExpectedNote } from './expected.ts';
 import type { Heard, HeardNote } from './heard.ts';
@@ -8,6 +9,7 @@ const CLEARLY_OFF_MS = 60;
 const SURE = 0.5;
 const SAME_MOMENT = 0.1;
 const SILENT = 0.3;
+const ATTACK = 0.03;
 const CONFUSABLE = [0, 7, 12, 19, 24, 28, 31];
 
 function timed(note: ExpectedNote, heard: HeardNote, latency: number): NoteMark {
@@ -40,10 +42,13 @@ function replaced(note: ExpectedNote, heard: HeardNote, sounding: number, latenc
     };
 }
 
-function isOvertone(note: HeardNote, expected: readonly ExpectedNote[], latency: number): boolean {
-    return expected.some(({ time, duration, pitch }) =>
-        note.time - latency > time - SAME_MOMENT && note.time - latency < time + duration + SAME_MOMENT
-        && CONFUSABLE.includes(Math.abs(note.pitch - pitch)));
+function explains({ time, duration, pitch, bend }: ExpectedNote, note: HeardNote, latency: number): boolean {
+    const after = note.time - latency - time;
+    const interval = note.pitch - pitch;
+    const isSounding = after > -SAME_MOMENT && after < duration + SAME_MOMENT;
+    const isBend = bend > 0 && interval > 0 && interval <= Math.ceil(bend);
+    const isAttack = Math.abs(after) <= ATTACK && Math.abs(interval) === 1;
+    return isSounding && (isBend || isAttack || CONFUSABLE.includes(Math.abs(interval)));
 }
 
 function extraNote({ time, pitch, confidence }: HeardNote, latency: number): ExtraNote {
@@ -71,7 +76,7 @@ export function markTake(expected: readonly ExpectedNote[], heard: Heard, latenc
     });
     const first = expected[0]?.time ?? 0;
     const last = Math.max(0, ...expected.map(({ time, duration }) => time + duration));
-    const extras = [...free].filter((note) => note.confidence >= SURE && !isOvertone(note, expected, latency)
+    const extras = [...free].filter((note) => note.confidence >= SURE && !expected.some((other) => explains(other, note, latency))
         && note.time - latency > first - SAME_MOMENT && note.time - latency < last);
-    return { latency, marks, extras: extras.map((note) => extraNote(note, latency)) };
+    return { latency, marks: withChordDoubts(expected, marks), extras: extras.map((note) => extraNote(note, latency)) };
 }

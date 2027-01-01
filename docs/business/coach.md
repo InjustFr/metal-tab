@@ -6,3 +6,5 @@
 - **C4** When the coach is unsure, it says so instead of marking a mistake.
 - **C5** Goal: 95 % of real mistakes marked, at most 2 false marks per 100 notes.
 - **C6** A device delays sound by 400 ms at most. When several delays explain a take about equally well (repeated notes), the smallest is taken and every mistake that depends on that choice is unsure. A take further off than any device is the player's: its notes are marked late or early, as unsure.
+- **C7** When more than 15 % of the notes in chords that sound seem missed or wrong, the coach doubts its own hearing: those marks are unsure. A chord that does not sound at all is still missed.
+- **C8** The pitches of a written bend, overtones of an expected note and a neighbouring pitch within 30 ms of its attack are never extra notes.
