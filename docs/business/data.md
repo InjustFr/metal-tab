@@ -1,0 +1,73 @@
+# What the engine may learn from
+
+Checked on 1 January 2027, on the source's own page unless marked *unverified*.
+
+- Only a **yes** row may train or ship. **Unclear** counts as no until somebody gets a written answer.
+- The product sells, so "non-commercial", "research only" and "no derivatives" all mean no.
+- CC BY asks for credit: every source used is named on the product's credits page.
+- Ready-made weights follow the licence of the data that trained them, not only the licence of their code.
+- Nothing from this page is committed here.
+
+## Guitar
+
+| Source | Licence | String labels | Commercial training | Used for |
+|---|---|---|---|---|
+| [GuitarSet](https://zenodo.org/records/3371780), 3 h acoustic | CC BY 4.0 | yes | **yes** | strings, chords, clean notes |
+| [Guitar-TECHS](https://zenodo.org/records/14963133), 5 h electric: direct signal, amp, rooms | CC BY 4.0 | yes | **yes** | strings, palm mutes, bends, harmonics |
+| [EGFxSet](https://zenodo.org/records/7044411), every note of a 22-fret guitar, 12 effects | CC BY 4.0 | yes, in the file name | **yes** | string colour, single notes |
+| [EGSet12](https://zenodo.org/records/11406378), 12 electric solos, 6 min | CC BY 4.0 | yes | **yes** | checking while building |
+| [EG-IPT](https://zenodo.org/records/15205644), 28 h of single notes through a 5150 and a Mesa 4x12 | CC BY 4.0 | no | **yes** | real high-gain sound, techniques |
+| [EGDB-PG](https://zenodo.org/records/19789500), 2 h of playing through 256 amp presets | CC BY 4.0 | not stated on the page | **yes**, with a doubt: see below | distorted notes |
+| [GuitarJam](https://huggingface.co/datasets/Julian-br/GuitarJam), 2.5 h clean direct signal | CC0 | none | **yes** | sound without labels |
+| [AG-PT-set](https://zenodo.org/records/10159492), 16 h acoustic techniques | CC BY 4.0 | not stated | **yes** | techniques |
+| [EGDB](https://ss12f32v.github.io/Guitar-Transcription/), the original | none given | yes | unclear | nothing |
+| [SynthTab](https://github.com/yongyizang/SynthTab) | the licence file says CC BY, the README says CC BY-NC | yes | unclear | nothing |
+| [GOAT](https://zenodo.org/records/15690894) | CC BY-NC 4.0, on request | yes | no | nothing |
+| [DadaGP](https://github.com/dada-bots/dadaGP) | on request, "for research purposes" | yes | no | nothing |
+| [IDMT-SMT-Guitar](https://zenodo.org/records/7544110) | CC BY-NC-ND 4.0 | yes | no | nothing |
+| [GAPS](https://zenodo.org/records/13962271) | CC BY-NC-SA 4.0 | no | no | nothing |
+
+**The doubt on EGDB-PG.** Its authors publish the sound under CC BY, but the original EGDB, which it is made from, gives no licence, and the 240 tabs played are not ours to copy. Train on the sound; never show or ship those tabs.
+
+## Drums, bass and mixes
+
+| Source | Licence | String labels | Commercial training | Used for |
+|---|---|---|---|---|
+| [Groove (GMD)](https://magenta.tensorflow.org/datasets/groove), 13.6 h of drums | CC BY 4.0 | – | **yes** | drums behind the guitar |
+| [E-GMD](https://magenta.tensorflow.org/datasets/e-gmd), 444 h on 43 kits | CC BY 4.0 | – | **yes** | the same, more kits |
+| [StemGMD](https://zenodo.org/records/7860223), isolated drums, 1.1 TB unpacked | CC BY 4.0 | – | **yes** | too big for now |
+| [Slakh2100](https://zenodo.org/records/4599666), synthesised mixes | CC BY 4.0 | no | **yes**, with a doubt | bass and keys behind the guitar |
+| [MusicNet](https://zenodo.org/records/5120004), classical | CC BY 4.0 | no | **yes** | nothing: no guitar with distortion |
+| [Lakh MIDI](https://colinraffel.com/projects/lmd/) | *unverified* | no | unclear: notes of other people's songs | nothing |
+| [MUSDB18](https://sigsep.github.io/datasets/musdb.html) | "can only be used for academic purposes" | – | no | nothing |
+| [MoisesDB](https://github.com/moises-ai/moises-db) | CC BY-NC-SA 4.0 | – | no | nothing |
+| [MAESTRO](https://magenta.tensorflow.org/datasets/maestro) | CC BY-NC-SA 4.0 | – | no | nothing |
+| Cambridge-MT and Telefunken multitracks | *unverified* | – | unclear | nothing |
+
+**The doubt on Slakh.** The sound is CC BY, but it plays Lakh MIDI files, many of them copies of known songs. Use its bass as background only.
+
+## Amps and cabinets
+
+| Source | Licence | String labels | Commercial training | Used for |
+|---|---|---|---|---|
+| Our own distortion, written in code | ours | – | **yes** | any number of high-gain tones |
+| [Darwin's Cat cabinets](https://darwinscat.com/sound-utils/cabinet-ir-utility), 69 cabinets, 10 for metal, computed rather than recorded | CC BY 4.0, "in commercial and closed-source products too" | – | **yes** | the cabinet after the distortion |
+| [Neural Amp Modeler](https://github.com/sdatkinson/neural-amp-modeler), the code | MIT | – | **yes** | making our own captures |
+| [NAM_models](https://github.com/pelennor2170/NAM_models), amp captures | GPL v3 | – | unclear | nothing |
+| [TONE3000](https://www.tone3000.com/terms) captures | no bulk download, no commercial distribution without permission | – | no | nothing |
+| [ToneTwist](https://github.com/mcomunita/tonetwist-afx-dataset) amp recordings | CC BY-NC 4.0 on the amps checked | – | no | nothing |
+| [Freesound](https://freesound.org/help/faq/) | per sound: CC0 and CC BY yes, CC BY-NC no | – | sound by sound | nothing yet |
+
+## Ready-made weights
+
+| Weights | Licence | Trained on | May ship |
+|---|---|---|---|
+| [Basic Pitch](https://github.com/spotify/basic-pitch) | Apache 2.0 | includes MAESTRO and MedleyDB, both non-commercial | unclear: compare against it, do not ship it |
+| [TabCNN + GuitarProFX](https://zenodo.org/records/11406378) | CC BY 4.0 | DadaGP tabs, research only | unclear |
+| [Noise2Fret](https://github.com/RiccardoVib/Noise2Fret) | MIT, no weights found | GuitarSet, GOAT | the code yes, weights trained on GOAT no |
+| [TART](https://arxiv.org/abs/2609.11904) | release not found | GAPS, GOAT, SynthTab, DadaGP and others | no |
+| [MT3](https://github.com/magenta/mt3) | Apache 2.0 | includes MAESTRO | unclear |
+| [YourMT3](https://huggingface.co/mimbres/YourMT3) | Apache 2.0 on the weights, GPL 3 on the code | *unverified* | unclear |
+| [Demucs](https://github.com/facebookresearch/demucs) and community BS-Roformer | MIT code | MUSDB18 and 800 private songs; often undisclosed for BS-Roformer | unclear |
+
+So the engine trains its own weights from scratch, on the **yes** rows.
