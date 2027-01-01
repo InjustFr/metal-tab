@@ -70,7 +70,18 @@ Real guitars tuned down, to test how the app chooses a tuning. Nothing found und
 | Other D#, C and A# songs, odd numbers, 26 | not known | 17 |
 | The same, even numbers, 25, run once at the end | not known | 16 |
 
-In four of the 51 other songs (9, 12, 34 and 36) the app hears the right low note for more than 900 frames, then throws nearly all of it away as an echo an octave under the real note. That check also protects a standard guitar from false low notes, and on amplified guitars the level of the low note does not tell the two apart. Nothing was changed. Both halves are now seen: a fix needs other recordings for its final test.
+In four of the 51 other songs (9, 12, 34 and 36) the app hears the right low note for more than 900 frames, then throws nearly all of it away as an echo an octave under the real note. That check also protects a standard guitar from false low notes, and on amplified guitars the level of the low note does not tell the two apart. The check stays. Both halves are now seen: a fix needs other recordings for its final test.
+
+**What the check protects.** Bass notes from Slakh (28 to 34 on the MIDI scale are mostly slowed from higher ones), an octave under standard guitars of training players (GuitarSet and P1), 30 seconds each. Guitars wrongly given another tuning:
+
+| Recordings | With the check | Without it, low notes over 1.4 % of the sound |
+|---|---|---|
+| GuitarSet, clean, with bass, 50 | 0 | 27 |
+| GuitarSet, distorted by a modelled amplifier, with bass, 50 | 3 | 43 |
+| GuitarSet, distorted the same way, no bass, 10 | 1 | 3 |
+| P1, clean or amplified, with bass, 100 | 3 | 3 |
+
+Ten guitar clips per player group, five bass levels each. Letting a low note through when it alone fills 10 % of the sound kept these figures, but on 15 other guitar clips with a loud bass it added an error, and it found one more of 120 slowed recordings. Not worth it.
 
 ## Drums, bass and mixes
 
@@ -87,7 +98,7 @@ In four of the 51 other songs (9, 12, 34 and 36) the app hears the right low not
 | [MAESTRO](https://magenta.tensorflow.org/datasets/maestro) | CC BY-NC-SA 4.0 | – | no | nothing |
 | Cambridge-MT and Telefunken multitracks | *unverified* | – | unclear | nothing |
 
-**The doubt on Slakh.** The sound is CC BY, but it plays Lakh MIDI files, many of them copies of known songs. Use its bass as background only.
+**The doubt on Slakh.** The sound is CC BY, but it plays Lakh MIDI files, many of them copies of known songs. Use its bass as background only. The bass notes used so far come from a [copy of its test part](https://huggingface.co/datasets/tvergho/slakh) that states no licence of its own; for testing only.
 
 ## Amps and cabinets
 
