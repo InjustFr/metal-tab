@@ -47,7 +47,8 @@ def scores(items: list[dict], outputs: list[list[np.ndarray]], onset: float, sus
 
 def sweep(items: list[dict], outputs: list[list[np.ndarray]], group: str) -> tuple[float, dict]:
     tried = [(threshold, scores(items, outputs, threshold, 0.4)) for threshold in np.round(np.arange(0.15, 0.75, 0.05), 2)]
-    return max(tried, key=lambda t: np.mean([row["tab"] for name, row in t[1].items() if name.startswith(group)]))
+    threshold, table = max(tried, key=lambda t: np.mean([row["tab"] for name, row in t[1].items() if name.startswith(group)]))
+    return float(threshold), table
 
 
 def show(table: dict[str, dict[str, float]]) -> str:

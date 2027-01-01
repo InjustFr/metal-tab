@@ -83,6 +83,11 @@ def loss(out: tuple[torch.Tensor, ...], batch: dict[str, torch.Tensor], emphasis
     }
 
 
+def blend(kept: torch.Tensor, new: torch.Tensor, count: torch.Tensor | int) -> torch.Tensor:
+    decay = min(0.998, (1 + int(count)) / (10 + int(count)))
+    return kept * decay + new * (1 - decay)
+
+
 def save(path: Path, net: TabNet, **extra: object) -> None:
     torch.save({"options": net.options, "weights": net.state_dict(), **extra}, path)
 
@@ -111,7 +116,7 @@ def main() -> None:
     if start:
         net.load_state_dict(start["weights"])
     net = net.to(device)
-    average = torch.optim.swa_utils.AveragedModel(net, multi_avg_fn=torch.optim.swa_utils.get_ema_multi_avg_fn(0.998), use_buffers=True)
+    average = torch.optim.swa_utils.AveragedModel(net, avg_fn=blend, use_buffers=True)
     optimiser = torch.optim.AdamW(net.parameters(), o.rate, weight_decay=0.02)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, o.rate, total_steps=o.steps + 1, pct_start=0.1)
     print("parameters", sum(p.numel() for p in net.parameters()), flush=True)
