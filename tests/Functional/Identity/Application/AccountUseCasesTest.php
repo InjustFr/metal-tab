@@ -25,9 +25,9 @@ final class AccountUseCasesTest extends KernelTestCase
 
     public function testAFirstSignInMakesAUser(): void
     {
-        $user = $this->signIn(new SignIn('account-1', 'Louis@Example.com', 'Louis'));
+        $user = $this->signIn(new SignIn('account-1', 'Robin@Example.com', 'Robin'));
 
-        self::assertSame('louis@example.com', $user->email());
+        self::assertSame('robin@example.com', $user->email());
     }
 
     public function testAnAccountWithoutEmailCannotJoin(): void
@@ -39,7 +39,7 @@ final class AccountUseCasesTest extends KernelTestCase
 
     public function testTheAccountIsFoundAgainAfterItsEmailChanges(): void
     {
-        $first = $this->signIn(new SignIn('account-1', 'louis@example.com'));
+        $first = $this->signIn(new SignIn('account-1', 'robin@example.com'));
 
         $again = $this->signIn(new SignIn('account-1', 'lou@example.com', emailVerified: true));
 
@@ -49,11 +49,11 @@ final class AccountUseCasesTest extends KernelTestCase
 
     public function testAnUnverifiedEmailChangeLeavesTheStoredEmail(): void
     {
-        $this->signIn(new SignIn('account-1', 'louis@example.com'));
+        $this->signIn(new SignIn('account-1', 'robin@example.com'));
 
         $again = $this->signIn(new SignIn('account-1', 'lou@example.com'));
 
-        self::assertSame('louis@example.com', $again->email());
+        self::assertSame('robin@example.com', $again->email());
     }
 
     public function testAnUnverifiedEmailDoesNotLockOutItsVerifiedOwner(): void
@@ -91,21 +91,21 @@ final class AccountUseCasesTest extends KernelTestCase
 
     public function testAnEmailAlreadyLinkedToAnotherAccountIsRefused(): void
     {
-        $this->signIn(new SignIn('account-1', 'louis@example.com'));
+        $this->signIn(new SignIn('account-1', 'robin@example.com'));
 
-        $this->expectExceptionObject(new EmailAlreadyUsed('louis@example.com'));
+        $this->expectExceptionObject(new EmailAlreadyUsed('robin@example.com'));
 
-        $this->signIn(new SignIn('account-2', 'louis@example.com'));
+        $this->signIn(new SignIn('account-2', 'robin@example.com'));
     }
 
     public function testAnAccountCannotTakeTheEmailOfAnotherUser(): void
     {
-        $this->signIn(new SignIn('account-1', 'louis@example.com', emailVerified: true));
+        $this->signIn(new SignIn('account-1', 'robin@example.com', emailVerified: true));
         $this->signIn(new SignIn('account-2', 'fern@example.com'));
 
-        $this->expectExceptionObject(new EmailAlreadyUsed('louis@example.com'));
+        $this->expectExceptionObject(new EmailAlreadyUsed('robin@example.com'));
 
-        $this->signIn(new SignIn('account-2', 'louis@example.com', emailVerified: true));
+        $this->signIn(new SignIn('account-2', 'robin@example.com', emailVerified: true));
     }
 
     private function signIn(SignIn $command): User

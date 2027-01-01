@@ -162,17 +162,17 @@ final class AuthenticationTest extends WebTestCase
     public function testAnEmailTakenByAnotherAccountIsExplained(): void
     {
         $client = self::createClient();
-        self::createMember('louis@example.com');
+        self::createMember('robin@example.com');
         $client->request('GET', '/login');
 
-        $client->request('GET', '/login/check', ['state' => $this->authorizeQuery($client)['state'], 'code' => FakeAccounts::code(['sub' => 'account-2', 'email' => 'louis@example.com'])]);
+        $client->request('GET', '/login/check', ['state' => $this->authorizeQuery($client)['state'], 'code' => FakeAccounts::code(['sub' => 'account-2', 'email' => 'robin@example.com'])]);
         $client->followRedirect();
 
-        self::assertSame('A user already exists with the address “louis@example.com”.', Json::string(self::props($client), 'error'));
+        self::assertSame('A user already exists with the address “robin@example.com”.', Json::string(self::props($client), 'error'));
         $client->getCookieJar()->set(new Cookie('locale', 'fr'));
         $client->request('GET', '/login?failed=1');
         $french = Json::string(self::props($client), 'error');
-        self::assertStringContainsString('louis@example.com', $french);
+        self::assertStringContainsString('robin@example.com', $french);
         self::assertStringNotContainsString('A user already exists', $french);
     }
 
