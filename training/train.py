@@ -54,7 +54,7 @@ class Shards(IterableDataset):
         while True:
             paths = [p for p in SHARDS.glob("*.npy") if p.name.startswith(self.prefixes) and ".tmp" not in p.name]
             opened = [(np.load(p, mmap_mode="r"), json.loads(p.with_suffix(".json").read_text())) for p in rng.choice(paths, size=min(8, len(paths)), replace=False)]
-            picks = rng.permutation([(i, j) for i, (_, labels) in enumerate(opened) for j in range(len(labels))])
+            picks = rng.permutation([(i, j) for i, (_, labels) in enumerate(opened) for j, label in enumerate(labels) if "skip" not in label])
             for first in range(0, len(picks) - self.batch + 1, self.batch):
                 items = []
                 for i, j in picks[first : first + self.batch]:

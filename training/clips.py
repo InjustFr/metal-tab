@@ -14,6 +14,7 @@ STANDARD = [64, 59, 55, 50, 45, 40]
 HELD_PIECES = ("BN1-129-Eb", "Funk2-108-Eb", "Jazz3-150-C", "Rock2-85-F", "Rock3-117-Bb", "SS1-68-E", "SS3-84-Bb", "BN3-154-E")
 HELD_PLAYER = "gs05"
 HELD_TECHS = "P2"
+LOOSE = ("P1_chords-Set1_7", "P2_chords-Set2_Maj7", "P2_chords-Drop3_7", "P2_chords-Drop3_Maj7", "P2_chords-Drop3_m7", "P2_chords-Drop3_m7b5")
 
 
 def split(player: str, piece: str) -> str:
@@ -32,7 +33,8 @@ def save(name: str, audio: np.ndarray, rate: int, **meta: object) -> None:
 
 
 def load() -> list[dict]:
-    return [json.loads(path.read_text()) for path in sorted(CLIPS.glob("*.json"))]
+    found = [json.loads(path.read_text()) for path in sorted(CLIPS.glob("*.json"))]
+    return [clip for clip in found if not clip["name"].endswith(LOOSE)]
 
 
 def audio(clip: dict) -> np.ndarray:
@@ -61,12 +63,13 @@ def guitarset(kind: str, suffix: str) -> None:
 
 def guitar_techs() -> None:
     root = DATA / "guitar-techs"
+    ready = (root / "READY").read_text().split()
     sys.path.append(str(Path(__file__).parents[1] / "scoring"))
     from guitar_techs import convert
 
     for midi in sorted(root.glob("P*/P*/midi/*.mid")):
         pack, piece = midi.parents[1].name, midi.stem.removeprefix("midi_")
-        if "Harmonics" in piece:
+        if "Harmonics" in piece or pack not in ready:
             continue
         for signal, kind in (("directinput", "di"), ("micamp", "amp")):
             wav = midi.parents[1] / f"audio/{signal}/{signal}_{piece}.wav"
@@ -76,7 +79,7 @@ def guitar_techs() -> None:
             converted = convert(midi, wav)
             notes = [[n["start"], n["end"], n["string"], n["fret"], float(piece == "PalmMute" and n["end"] - n["start"] < 0.6), n["bend"]] for n in converted.tab["notes"]]
             samples, rate = soundfile.read(wav)
-            save(name, samples, rate, source="techs", kind=kind, player=pack.split("_")[0], piece=piece, tuning=STANDARD, notes=notes)
+            save(name, samples, rate, source="techs", kind=kind, player=pack.split("_")[0], piece=piece, tuning=STANDARD, notes=notes, lag=converted.alignment.lag)
             print(name, len(notes), round(len(samples) / rate), converted.alignment, flush=True)
 
 
