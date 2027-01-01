@@ -74,7 +74,20 @@ Re-amped direct signal (`--reamp`), **synthetic tone, not a score**: GuitarSet 5
 - The cue survives on sustained notes, and is faint on palm mutes even without an amp.
 - It does not carry to an unheard guitar. Tuned on re-amped GuitarSet, the ear scores 33 to 50 on P1 and 46 on the RAT; with P1 added, 49 on the RAT; with the RAT added, 58 on P1 single notes, 46 on scales, 38 on palm mutes.
 - GuitarSet misleads: the same tuning brings player 04 from 58 to 83 on solos, but naming the usual string of each pitch among the other players already gives 77, and they share one guitar.
-- At high gain `e1` says 0.59 on P1 where it is right 41 % of the time. With true notes and the engine's fingering, its evidence makes player 04 worse than no evidence on chords (79 against 91). Raised to the power 0.3, it gives 91 on chords and 88 on solos instead of 79 and 80, and costs P1 single notes 11 points on direct signal: it should be softened only when the gain is high.
+- At high gain `e1` says 0.59 on P1 where it is right 41 % of the time. With true notes and the engine's fingering, its evidence makes player 04 worse than no evidence on chords (79 against 91). Raised to the power 0.3, it gives 91 on chords and 88 on solos instead of 79 and 80, and costs P1 single notes 11 points on direct signal. That power was picked on the files that showed the gain; the next test does not confirm it.
+
+Making `e1` less sure, not shipped, held-out never opened. A factor per note on the ear's scores, read from its picture or from its last layer, was fitted with the tried guitar left out (`e1` itself trained on P1 and GuitarSet), then scored on notes the engine found itself. Change in points of string, fret and start against `e1`, 95 % interval over files (12 of P1, 16 of player 04; 414 notes for the RAT):
+
+| | RAT | P1, drive 1.2 | P1 direct | Player 04, drive 1.2 | Player 04 direct |
+|---|---|---|---|---|---|
+| Factor from the picture | -0.2 (-1.3 +0.9) | +1.2 (-1.1 +4.5) | -0.5 (-5.2 +4.5) | +3.0 (+1.1 +5.9) | -0.1 (-0.7 +0.4) |
+| The same, times 0.6 | -1.2 (-2.9 +0.4) | +0.3 (-3.6 +3.3) | -1.5 (-5.2 +0.9) | +5.0 (+2.4 +8.3) | +0.2 (-0.6 +0.9) |
+| Factor from the last layer | +0.1 (-0.8 +1.0) | -1.4 (-3.1 +0.3) | -0.4 (-1.6 +0.6) | +1.9 (-0.1 +4.3) | +0.1 (-0.5 +0.6) |
+| Power 0.3 everywhere | -2.6 (-4.6 -0.7) | +0.3 (-4.2 +4.5) | -9.4 (-15.0 -4.1) | +5.6 (+2.6 +8.9) | -0.3 (-1.2 +0.5) |
+
+The rule asked for an interval above zero on the RAT and on P1. Nothing passes, and the power 0.3 row shows that even a perfect detector of high gain would not. A less sure ear names the same string; only the musical context can then change it, and the RAT notes stand alone while P1 plays drills. The gain is on real playing, all of it on GuitarSet's one guitar. Honesty does not carry to another guitar either: fitted on P1 and GuitarSet, the claim on the RAT goes from 0.63 to 0.55 where 51 % are right; fitted on the RAT and GuitarSet, the claim on P1 stays at 0.57 to 0.59 where 42 % are right, and gets worse on direct signal (0.74 to 0.84 where 72 % are right).
+
+Averaging `e1` with the synthetic-only ear gives +3.5 (+1.5 +5.7) on the RAT, but -3.3 (-7.2 +0.2) on P1 and -5.1 (-8.3 -2.6) on player 04 at high gain.
 
 ### Older findings
 
