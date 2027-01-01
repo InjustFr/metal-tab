@@ -9,3 +9,4 @@
 - **T7** A tab is private to the player who made it.
 - **T8** A saved tab has a name of 1 to 120 characters and at most 20,000 notes.
 - **T9** When the engine found the tuning, the player confirms it or names another one before the tab opens; another one writes the tab again. A player who chose the tuning beforehand is not asked.
+- **T10** A guitar tuned between two semitones is heard as the nearest one, in a found tuning as in a chosen one. How far off it is comes from its notes, never from the hum and noise between them.
