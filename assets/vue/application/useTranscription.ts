@@ -10,6 +10,9 @@ export function useTranscription(onTab: (tab: Tab, recording: Recording) => void
     const progress = ref<number | null>(null);
     const problem = ref<TranscriptionProblem | null>(null);
     const current = shallowRef<Recording | null>(null);
+    const untrained = ref(false);
+
+    void engine.usesTrainedModel().then((trained) => { untrained.value = !trained; });
 
     async function transcribe(recording: Recording, tuning: Tuning | null): Promise<void> {
         progress.value = 0;
@@ -34,5 +37,5 @@ export function useTranscription(onTab: (tab: Tab, recording: Recording) => void
         problem.value = 'unreadable';
     }
 
-    return { progress, problem, current, transcribe, transcribeFile };
+    return { progress, problem, current, untrained, transcribe, transcribeFile };
 }

@@ -6,6 +6,7 @@ import type { Language } from '../i18n/locale.ts';
 export interface Engine {
     readonly transcriber: Transcriber;
     readonly coach: Coach;
+    readonly usesTrainedModel: () => Promise<boolean>;
 }
 
 export interface Site {

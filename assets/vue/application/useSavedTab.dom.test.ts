@@ -15,7 +15,7 @@ const site: Site = { home: '#new', tabs: '#tabs', tab: (id) => `#tab-${id}`, sig
 const saving = (over: Partial<Site> = {}) => {
     const library = localLibrary();
     const app = createApp({});
-    provideServices(app, { library, site: { ...site, ...over }, engine: { transcriber: { transcribe: vi.fn() }, coach: { judge: vi.fn(), listen: vi.fn() } } });
+    provideServices(app, { library, site: { ...site, ...over }, engine: { transcriber: { transcribe: vi.fn() }, coach: { judge: vi.fn(), listen: vi.fn() }, usesTrainedModel: () => Promise.resolve(true) } });
     const scope = effectScope();
     const tab = shallowRef(empty);
     const name = ref('Riff');

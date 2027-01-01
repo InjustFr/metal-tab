@@ -19,7 +19,7 @@ const picker = useTemplateRef<HTMLInputElement>('picker');
 const tuning = ref(DETECTED);
 const over = ref(false);
 
-const { progress, problem, current, transcribe, transcribeFile } = useTranscription((tab, recording) => emit('tab', tab, recording));
+const { progress, problem, current, untrained, transcribe, transcribeFile } = useTranscription((tab, recording) => emit('tab', tab, recording));
 const { problem: microphoneProblem, level, recording, opening, seconds, start, stop } = useRecorder((made) => void transcribe(made, tuningOf(tuning.value)), () => t('transcribe.takeName'));
 
 const working = computed(() => progress.value !== null);
@@ -73,6 +73,7 @@ function drop(event: DragEvent): void {
             <span>{{ $t('tab.tuning') }}</span>
             <BaseSelect v-model="tuning" :label="$t('tab.tuning')" :options="options" :disabled="working" />
         </div>
+        <p v-if="untrained" role="status">{{ $t('transcribe.untrained') }}</p>
         <p class="muted">{{ $t('transcribe.private') }}</p>
     </section>
 </template>
