@@ -7,9 +7,9 @@ function expected(time: number, pitch: number, bend = 0): ExpectedNote {
     return { noteIndex: 0, time, duration: 0.5, pitch, string: 1, bend };
 }
 
-function heard(notes: readonly (readonly [number, number])[]): Heard {
+function heard(notes: readonly (readonly [number, number])[], confidence = 1): Heard {
     return {
-        notes: notes.map(([time, pitch]): HeardNote => ({ time, end: time + 0.5, pitch, string: null, confidence: 1 })),
+        notes: notes.map(([time, pitch]): HeardNote => ({ time, end: time + 0.5, pitch, string: null, confidence })),
         until: 100,
         sounding: () => 0,
     };
@@ -23,6 +23,11 @@ const extras = (notes: readonly ExpectedNote[], sounds: readonly (readonly [numb
 describe('markTake', () => {
     it('reports a note that the tab does not hold', () => {
         expect(extras([expected(0, 60), expected(2, 62)], [[0, 60], [1, 66], [2, 62]])).toEqual([66]);
+    });
+
+    it('keeps quiet about a note that the tab does not hold when it may not exist', () => {
+        const notes = [expected(0, 60), expected(2, 62)];
+        expect(markTake(notes, heard([[0, 60], [1, 66], [2, 62]], 0.6), 0).extras).toEqual([]);
     });
 
     it('takes the pitches of a written bend for the bend', () => {

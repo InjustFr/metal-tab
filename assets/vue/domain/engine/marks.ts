@@ -7,6 +7,7 @@ import { matchPitches } from './matching.ts';
 const ON_TIME_MS = 50;
 const CLEARLY_OFF_MS = 60;
 const SURE = 0.5;
+const SURELY_PLAYED = 0.7;
 const SAME_MOMENT = 0.1;
 const SILENT = 0.3;
 const ATTACK = 0.03;
@@ -76,7 +77,7 @@ export function markTake(expected: readonly ExpectedNote[], heard: Heard, latenc
     });
     const first = expected[0]?.time ?? 0;
     const last = Math.max(0, ...expected.map(({ time, duration }) => time + duration));
-    const extras = [...free].filter((note) => note.confidence >= SURE && !expected.some((other) => explains(other, note, latency))
+    const extras = [...free].filter((note) => note.confidence >= SURELY_PLAYED && !expected.some((other) => explains(other, note, latency))
         && note.time - latency > first - SAME_MOMENT && note.time - latency < last);
     return { latency, marks: withChordDoubts(expected, marks), extras: extras.map((note) => extraNote(note, latency)) };
 }
