@@ -5,10 +5,12 @@ import numpy as np
 
 from amp import RATE, decibels, low_pass, peak
 from clips import DATA, STANDARD
+from pluck import Guitar
 
 SCALES = ((0, 1, 3, 5, 7, 8, 10), (0, 2, 3, 5, 7, 8, 10), (0, 2, 3, 5, 7, 8, 11), (0, 3, 5, 6, 7, 10), (0, 3, 5, 7, 10), tuple(range(12)))
 GRIPS = ((0, 2, 2), (0, 2, 2), (0, 2), (0, 2), (0, 0, 0), (2, 0), (0, -1), (0, 1), (0, 2, 1), (0, 2, 0), (0, None, 2), (0, 3))
 TAIL = 3
+PLUCKED = 0.5
 
 
 class Instrument:
@@ -54,7 +56,7 @@ def compose(tuning: list[int], length: float, rng: np.random.Generator) -> list[
         return [f for f in range(max(0, low), min(24, high) + 1) if (tuning[string - 1] + f - tonic) % 12 in scale] or [max(0, low)]
 
     while clock < length:
-        kind = rng.choice(["chug", "tremolo", "chords", "run", "ring", "octaves", "scatter", "rest"], p=[0.24, 0.13, 0.19, 0.17, 0.1, 0.05, 0.1, 0.02])
+        kind = rng.choice(["chug", "tremolo", "chords", "run", "ring", "octaves", "scatter", "rest"], p=[0.23, 0.13, 0.18, 0.16, 0.1, 0.05, 0.09, 0.06])
         grid = beat / rng.choice([1, 2, 3, 4], p=[0.05, 0.35, 0.2, 0.4])
         steps = int(rng.integers(4, 17))
         root = strings - int(rng.choice([0, 1, 2], p=[0.65, 0.27, 0.08]))
@@ -120,6 +122,7 @@ def bent(seconds: float, semitones: float, rise: float, rng: np.random.Generator
 
 def perform(instrument: Instrument, length: float, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, list[int]]:
     sources, offsets, tuning = tuned(rng)
+    plucked = Guitar(rng, tuning) if rng.random() < PLUCKED else None
     guitar = rng.choice(list(instrument.notes), p=None if rng.random() < 0.5 else [0.6 if g == "P1" else 0.4 / (len(instrument.notes) - 1) for g in instrument.notes])
     notes = compose(tuning, length, rng)
     out = np.zeros(int((length + TAIL) * RATE) + 1, np.float32)
@@ -131,12 +134,16 @@ def perform(instrument: Instrument, length: float, rng: np.random.Generator) -> 
         lasting = min(lasting, following.get(string, np.inf) - start - 0.004, length + TAIL - start)
         if lasting < 0.03:
             continue
-        real = bool(muted) and guitar == "P1" and rng.random() < 0.5
-        found = instrument.take(guitar, sources[string - 1], fret, real, lasting, rng)
-        if found is None:
-            continue
-        sound, moved = found
-        where = bent(lasting, offsets[string - 1] + moved, rise, rng)
+        if plucked:
+            sound, real = plucked.pluck(string, fret, lasting * 1.3 + 0.01, bool(muted)) * 0.3, True
+            where = bent(lasting, 0, rise, rng)
+        else:
+            real = bool(muted) and guitar == "P1" and rng.random() < 0.5
+            found = instrument.take(guitar, sources[string - 1], fret, real, lasting, rng)
+            if found is None:
+                continue
+            sound, moved = found
+            where = bent(lasting, offsets[string - 1] + moved, rise, rng)
         where = where[where < len(sound) - 1]
         piece = np.interp(where, np.arange(len(sound)), sound)
         if len(piece) < 0.03 * RATE:

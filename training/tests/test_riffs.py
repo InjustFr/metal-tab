@@ -23,6 +23,7 @@ def test_a_note_held_past_the_end_still_fits(monkeypatch):
             return np.ones(60 * riffs.RATE, np.float32), 0
 
     monkeypatch.setattr(riffs, "compose", lambda *_: [[8.5, 30.0, 6, 0, 0, 0]])
-    audio, notes, _ = riffs.perform(Endless(), 9, np.random.default_rng(0))
-    assert len(audio) == 9 * riffs.RATE
-    assert len(notes) == 1
+    for seed in range(6):
+        audio, notes, _ = riffs.perform(Endless(), 9, np.random.default_rng(seed))
+        assert len(audio) == 9 * riffs.RATE
+        assert len(notes) == 1

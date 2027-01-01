@@ -5,13 +5,18 @@ STIFFNESS = np.array([1.5, 3.6, 8.5, 6.0, 9.5, 16.0, 24.0, 33.0]) * 1e-5
 OPEN = np.array([64, 59, 55, 50, 45, 40, 35, 30])
 
 
+def chosen(rng: np.random.Generator) -> list[int]:
+    shift = int(rng.integers(-7, 3)) if rng.random() < 0.6 else 0
+    tuning = (OPEN[: rng.choice([6, 7, 8], p=[0.8, 0.13, 0.07])] + shift).tolist()
+    if rng.random() < 0.3:
+        tuning[-1] -= 2
+    return tuning
+
+
 class Guitar:
-    def __init__(self, rng: np.random.Generator) -> None:
+    def __init__(self, rng: np.random.Generator, tuning: list[int] | None = None) -> None:
         self.rng = rng
-        self.shift = int(rng.integers(-7, 3)) if rng.random() < 0.6 else 0
-        self.tuning = (OPEN[: rng.choice([6, 7, 8], p=[0.8, 0.13, 0.07])] + self.shift).tolist()
-        if rng.random() < 0.3:
-            self.tuning[-1] -= 2
+        self.tuning = tuning or chosen(rng)
         slack = (OPEN[: len(self.tuning)] - self.tuning) / 12
         gauge = rng.normal(0, 0.3) + rng.normal(0, 0.25, len(self.tuning))
         self.stiffness = STIFFNESS[: len(self.tuning)] * np.exp(gauge) * 2 ** (slack * rng.uniform(0, 2))

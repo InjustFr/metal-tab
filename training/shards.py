@@ -16,6 +16,7 @@ from riffs import Instrument, perform
 SHARDS = Path("/home/user/data/shards")
 FRAMES = 768
 SIZE = 32
+SILENT = 0.04
 
 
 def retune(notes: np.ndarray, tuning: list[int], rng: np.random.Generator) -> tuple[np.ndarray, list[int]]:
@@ -71,8 +72,18 @@ def add_backing(x: np.ndarray, rng: np.random.Generator, tracks: list[Path], not
     return x
 
 
+def silence(rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray, list[int]]:
+    length = int(FRAMES * HOP / RATE * amp.RATE)
+    hush = rng.normal(0, 1, length) * amp.decibels(rng.uniform(-70, -40))
+    hush = hush + amp.decibels(rng.uniform(-70, -40)) * np.sin(2 * np.pi * rng.choice([50, 60, 100, 120]) * np.arange(length) / amp.RATE)
+    return hush.astype(np.float32), np.zeros((0, 6)), list(clips.STANDARD)
+
+
 def segment(clip: dict, rng: np.random.Generator, tracks: list[Path], instrument: Instrument | None) -> tuple[np.ndarray, dict]:
-    if instrument:
+    if rng.random() < SILENT:
+        audio, notes, tuning = silence(rng)
+        clip = {"source": "silence", "kind": "di"}
+    elif instrument:
         audio, notes, tuning = perform(instrument, FRAMES * HOP / RATE, rng)
         clip = {"source": "riff", "kind": "di"}
     else:
