@@ -1,5 +1,6 @@
 import numpy as np
 
+import riffs
 from riffs import compose, tuned
 
 
@@ -12,3 +13,16 @@ def test_written_riffs_stay_on_the_neck_of_the_tuned_guitar():
         assert min(tuning) >= 24
         assert notes[:, 2].min() >= 1 and notes[:, 2].max() <= len(tuning)
         assert notes[:, 3].min() >= 0 and notes[:, 3].max() <= 24
+
+
+def test_a_note_held_past_the_end_still_fits(monkeypatch):
+    class Endless:
+        notes = {"P1": {}}
+
+        def take(self, *_):
+            return np.ones(60 * riffs.RATE, np.float32), 0
+
+    monkeypatch.setattr(riffs, "compose", lambda *_: [[8.5, 30.0, 6, 0, 0, 0]])
+    audio, notes, _ = riffs.perform(Endless(), 9, np.random.default_rng(0))
+    assert len(audio) == 9 * riffs.RATE
+    assert len(notes) == 1

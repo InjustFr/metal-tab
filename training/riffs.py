@@ -8,6 +8,7 @@ from clips import DATA, STANDARD
 
 SCALES = ((0, 1, 3, 5, 7, 8, 10), (0, 2, 3, 5, 7, 8, 10), (0, 2, 3, 5, 7, 8, 11), (0, 3, 5, 6, 7, 10), (0, 3, 5, 7, 10), tuple(range(12)))
 GRIPS = ((0, 2, 2), (0, 2, 2), (0, 2), (0, 2), (0, 0, 0), (2, 0), (0, -1), (0, 1), (0, 2, 1), (0, 2, 0), (0, None, 2), (0, 3))
+TAIL = 3
 
 
 class Instrument:
@@ -121,13 +122,13 @@ def perform(instrument: Instrument, length: float, rng: np.random.Generator) -> 
     sources, offsets, tuning = tuned(rng)
     guitar = rng.choice(list(instrument.notes), p=None if rng.random() < 0.5 else [0.6 if g == "P1" else 0.4 / (len(instrument.notes) - 1) for g in instrument.notes])
     notes = compose(tuning, length, rng)
-    out = np.zeros(int((length + 3) * RATE), np.float32)
+    out = np.zeros(int((length + TAIL) * RATE) + 1, np.float32)
     swing, strum = rng.uniform(0.001, 0.01), rng.uniform(0, 0.012)
     following: dict[int, float] = {}
     kept = []
     for start, lasting, string, fret, muted, rise in reversed(notes):
         start = max(0.0, start + rng.normal(0, swing) + strum * (len(tuning) - string) / 3)
-        lasting = min(lasting, following.get(string, np.inf) - start - 0.004)
+        lasting = min(lasting, following.get(string, np.inf) - start - 0.004, length + TAIL - start)
         if lasting < 0.03:
             continue
         real = bool(muted) and guitar == "P1" and rng.random() < 0.5
