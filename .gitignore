@@ -13,3 +13,7 @@ __pycache__/
 *.pt
 *.npz
 /data/
+.phpunit.cache
+.php-cs-fixer.cache
+/e2e/test-results/
+/e2e/playwright-report/
