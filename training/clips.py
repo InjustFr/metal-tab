@@ -14,6 +14,7 @@ STANDARD = [64, 59, 55, 50, 45, 40]
 HELD_PIECES = ("BN1-129-Eb", "Funk2-108-Eb", "Jazz3-150-C", "Rock2-85-F", "Rock3-117-Bb", "SS1-68-E", "SS3-84-Bb", "BN3-154-E")
 HELD_PLAYER = "gs05"
 HELD_TECHS = "P2"
+PARTLY_LABELLED = ("A", "B", "D", "E", "G", "Gb")
 LOOSE = ("P1_chords-Set1_7", "P2_chords-Set2_Maj7", "P2_chords-Drop3_7", "P2_chords-Drop3_Maj7", "P2_chords-Drop3_m7", "P2_chords-Drop3_m7b5")
 
 

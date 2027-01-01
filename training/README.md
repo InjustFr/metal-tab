@@ -42,6 +42,10 @@ Command: `uv run python whole.py /home/user/runs/<name>.pt 0.4 --ear /home/user/
 
 The shipped pair on the other real sets: GuitarSet direct 75.4 / 84.4; P2 direct 84.2 single notes, 52.0 palm mute, 31.0 bends, 76.5 vibrato, 71.7 chords, 83.9 scales; EGSet12, twelve solos on a Telecaster through an amp, never trained on, 68.4. Its pitch and start without the string: 83.2 / 93.5 on GuitarSet mic, 93.9, 91.1, 62.7, 94.4, 95.0 and 93.2 on P2 amp, 87.0 on EGSet12.
 
+On P2 scales, six of twelve files miss labels ([`data.md`](../docs/business/data.md)). Without those six, the shipped model scores 84.4 through the amp and 86.8 direct, against 81.7 and 83.9 with all twelve. Command: `whole.py t2_last.pt 0.4 --ear e1.pt`.
+
+Lowered by four semitones by slowing the recording (`--lower 4`, tuning given), the shipped model keeps its score on GuitarSet (72 to 84) and P2 palm mutes (51), and loses 4 to 7 points on P2 amp chords, scales and single notes. A slowed recording does not have the slack of a string tuned down, so this is an upper bound.
+
 ### How the string is heard
 
 The upper partials of a string are stretched by its stiffness: partial `k` sits at `k · f0 · sqrt(1 + B k²)`, and `B` differs from string to string for the same pitch. The bands of `CONTRACT.md` are a third of a semitone wide and blur it; from them a model picks the string of an isolated note 41 to 58 % of the time. The ear reads the full spectrum along stretched lines instead. Most of its examples are plucked strings computed from that physics on random guitars, so it does not learn one guitar.

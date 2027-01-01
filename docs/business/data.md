@@ -29,6 +29,19 @@ Checked on 1 January 2027, on the source's own page unless marked *unverified*.
 
 **The doubt on EGDB-PG.** Its authors publish the sound under CC BY, but the original EGDB, which it is made from, gives no licence, and the 240 tabs played are not ours to copy. Train on the sound; never show or ship those tabs.
 
+**Notes missing from Guitar-TECHS labels.** Six P2 scale recordings have struck notes that no label mentions, on empty places of their half-second grid. Found in the direct signal alone, without our model: loudness rises by more than 6 dB, the sound has one clear pitch, and the note is no more than 15 dB under the usual note. In `G` those pitches continue the scale.
+
+| Recording | Labels | Struck without a label |
+|---|---|---|
+| `P2_scales` G | 223 | 58 |
+| `P2_scales` D | 217 | 40 |
+| `P2_scales` A | 233 | 29 |
+| `P2_scales` E | 242 | 18 |
+| `P2_scales` B | 255 | 13 |
+| `P2_scales` Gb | 256 | 10 |
+
+The other six P2 scales have 3 to 6 each, and the twelve P1 scales have one in all. Development scores are given with and without the six. Labels are not repaired. `P2_techniques` Bendings has 22 labels for 174 seconds and at least 11 struck places without one, so its score says little. To repeat: `training/unlabelled.py`.
+
 ## Drums, bass and mixes
 
 | Source | Licence | String labels | Commercial training | Used for |

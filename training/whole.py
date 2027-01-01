@@ -59,9 +59,12 @@ if __name__ == "__main__":
     print("files", len(wanted))
     rows: dict = defaultdict(list)
     for clip in wanted:
+        partly = clip["source"] == "techs" and clip["piece"] in clips.PARTLY_LABELLED and clip["player"] == clips.HELD_TECHS
         one = item(*altered(clip, o.reamp, o.lower))
         made = heard_by(o.model, network, one)
         for group, row in scores([{**one, "group": by_playing([{**one, "name": one["name"].split("-reamped")[0].split("-lowered")[0]}])[0]["group"]}], [made], o.threshold, 0.4, [listener(ear, one["samples"], HOP) if ear else None]).items():
             rows[group].append(row)
+            if "scales" in group and not partly:
+                rows[f"{group} (fully labelled)"].append(row)
     for group, found in sorted(rows.items()):
         print(show({group: {key: float(np.mean([row[key] for row in found])) for key in found[0]}}))
