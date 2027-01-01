@@ -7,3 +7,4 @@
 - **T5** The pitch of a note is its string's open pitch plus its fret.
 - **T6** The player can correct a note, a tuning, and can delete or add notes. A corrected note has confidence 1. When the tuning is corrected every note keeps its pitch and moves to the nearest free string that can play it; a tuning that cannot play every note is refused.
 - **T7** A tab is private to the player who made it.
+- **T8** A saved tab has a name of 1 to 120 characters and at most 20,000 notes.
