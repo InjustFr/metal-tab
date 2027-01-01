@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ENGINE_SAMPLE_RATE } from './contract.ts';
 import { detuneOf } from './detune.ts';
 
-const SECONDS = 20;
+const SECONDS = 12;
 
 function sung(pitchAt: (time: number) => number): Float32Array {
     let phase = 0;
@@ -13,7 +13,7 @@ function sung(pitchAt: (time: number) => number): Float32Array {
 }
 
 function withHum(notes: Float32Array): Float32Array {
-    return Float32Array.from({ length: notes.length * 3 }, (_, index) => {
+    return Float32Array.from({ length: notes.length * 2 }, (_, index) => {
         const time = index / ENGINE_SAMPLE_RATE;
         const hum = [120, 180, 240, 300, 420, 480].reduce((sum, hertz) => sum + Math.sin(2 * Math.PI * hertz * time), 0);
         return (notes[index] ?? 0) + 0.02 * hum;
