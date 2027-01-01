@@ -8,13 +8,11 @@ export const DECODED_RATE = 44_100;
 const MODEL = new URL('../assets/models/strings.onnx', import.meta.url);
 
 export async function loadModel(file = MODEL) {
-    const settings = new URL(String(file).replace(/\.onnx$/, '.json'), import.meta.url);
     if (!existsSync(file)) {
         console.error('No trained model: using the signal-processing fallback');
         return createHarmonicModel();
     }
-    const { onsetThreshold, sustainThreshold } = JSON.parse(readFileSync(settings, 'utf8'));
-    return createOnnxModel(readFileSync(file), { onset: onsetThreshold, sustain: sustainThreshold });
+    return createOnnxModel(readFileSync(file));
 }
 
 export function decodeAudio(path) {

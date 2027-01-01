@@ -6,7 +6,9 @@ import { markActivations } from '../assets/vue/domain/engine/coach.ts';
 import { ENGINE_SAMPLE_RATE } from '../assets/vue/domain/engine/contract.ts';
 import { decode } from '../assets/vue/domain/engine/decode.ts';
 import { detectTuning } from '../assets/vue/domain/engine/detectTuning.ts';
+import { detuneOf } from '../assets/vue/domain/engine/detune.ts';
 import { resample } from '../assets/vue/domain/engine/resample.ts';
+import { createTranscriber } from '../assets/vue/domain/engine/transcriber.ts';
 import { decodeAudio, DECODED_RATE, loadModel } from './engine.js';
 import { coachSummary, countMarks, createRandom, withMistakes } from './mistakes.js';
 
@@ -19,11 +21,12 @@ if (!folder || !cache) {
 mkdirSync(cache, { recursive: true });
 const model = await loadModel(modelFile);
 
+const samplesOf = (name) => resample(decodeAudio(join(folder, `${name}.wav`)), DECODED_RATE / ENGINE_SAMPLE_RATE);
+
 async function activationsOf(name, tuning) {
     const path = join(cache, `${name}.f32`);
     if (!existsSync(path)) {
-        const samples = resample(decodeAudio(join(folder, `${name}.wav`)), DECODED_RATE / ENGINE_SAMPLE_RATE);
-        const activations = await activateInChunks(model, samples, tuning);
+        const activations = await activateInChunks(model, samplesOf(name), tuning);
         writeFileSync(path, Buffer.concat(NAMES.map((key) => Buffer.from(activations[key].buffer))));
     }
     const bytes = readFileSync(path);
@@ -54,6 +57,15 @@ function f1(truth, guess, keyOf) {
     return (2 * hits) / Math.max(1, truth.length + guess.length);
 }
 
+const pitched = ({ tuning, notes }) => notes.map((note) => ({ ...note, pitch: tuning[note.string - 1] + note.fret }));
+const scoresOf = (truth, guess) => [({ string, fret }) => `${string}:${fret}`, ({ pitch }) => pitch, () => '']
+    .map((keyOf) => f1(pitched(truth), pitched(guess), keyOf));
+
+async function unaidedTab(name, { tuning }, activations, knownTab) {
+    const needsNothing = detectTuning(activations).join() === tuning.join() && detuneOf(samplesOf(name)) === 0;
+    return needsNothing ? knownTab : createTranscriber(model).transcribe(samplesOf(name), ENGINE_SAMPLE_RATE);
+}
+
 const percent = (value) => `${(100 * value).toFixed(1)}%`.padStart(6);
 const groups = new Map();
 for (const file of readdirSync(folder).filter((name) => name.endsWith('.json') && name.includes(filter))) {
@@ -61,12 +73,8 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith('.json') &
     const truth = JSON.parse(readFileSync(join(folder, file), 'utf8'));
     const activations = await activationsOf(name, truth.tuning);
     const tab = decode(activations, truth.tuning, model.thresholds);
-    const scores = [
-        f1(truth.notes, tab.notes, ({ string, fret }) => `${string}:${fret}`),
-        f1(truth.notes, tab.notes, ({ string, fret }) => truth.tuning[string - 1] + fret),
-        f1(truth.notes, tab.notes, () => ''),
-        Number(detectTuning(activations).join() === truth.tuning.join()),
-    ];
+    const unaided = await unaidedTab(name, truth, activations, tab);
+    const scores = [...scoresOf(truth, tab), ...scoresOf(truth, unaided), Number(unaided.tuning.join() === truth.tuning.join())];
     const counts = {};
     const count = (key) => { counts[key] = (counts[key] ?? 0) + 1; };
     const random = createRandom(name.length * 31 + truth.notes.length);
@@ -75,14 +83,15 @@ for (const file of readdirSync(folder).filter((name) => name.endsWith('.json') &
     const delayed = { ...altered.tab, notes: altered.tab.notes.map((note) => ({ ...note, start: note.start - delay, end: note.end - delay })) };
     const take = markActivations(delayed, activations, model.thresholds);
     countMarks(altered, { ...take, extras: take.extras.map((extra) => ({ ...extra, start: extra.start + take.latency })) }, count);
-    const group = name.replace(/-?(0\d_|P\d_).*?(solo|comp|[A-Za-z]+)$/, ' $2');
+    const group = name.replace(/-?(0\d_|P\d_).*?(solo|comp|singlenotes|scales|chords|PalmMute|Bendings|Vibrato).*$/, ' $2');
     groups.set(group, [...groups.get(group) ?? [], { scores, counts }]);
     console.log(name.padEnd(48), ...scores.map(percent), `delay error ${Math.round(1000 * (take.latency - delay))} ms`);
 }
 groups.forEach((files, group) => {
     const counts = {};
     files.forEach((file) => Object.entries(file.counts).forEach(([key, value]) => { counts[key] = (counts[key] ?? 0) + value; }));
-    const means = [0, 1, 2, 3].map((index) => files.reduce((sum, { scores }) => sum + scores[index], 0) / files.length);
-    console.log(`\n${group} (${files.length} files, development measure)\n  tab, pitch, start, tuning:`, ...means.map(percent));
+    const means = files[0].scores.map((_, index) => files.reduce((sum, { scores }) => sum + scores[index], 0) / files.length);
+    console.log(`\n${group} (${files.length} files, development measure)\n  tuning given, tab pitch start:`, ...means.slice(0, 3).map(percent));
+    console.log('  tuning found, tab pitch start, right tuning:', ...means.slice(3).map(percent));
     console.log('  coach:', coachSummary(counts), counts);
 });

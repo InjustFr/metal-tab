@@ -1,8 +1,9 @@
 import { env, InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 import {
-    BIN_COUNT, WINDOWS, type Activations, type NoteModel, type Spectrogram, type Thresholds, type Tuning,
+    BIN_COUNT, WINDOWS, type Activations, type NoteModel, type Spectrogram, type Tuning,
 } from '../../domain/engine/contract.ts';
 
+const THRESHOLDS = { onset: 0.3, sustain: 0.4 };
 const WARM_UP_FRAMES = 16;
 const WARM_UP_TUNING = [64, 59, 55, 50, 45, 40];
 
@@ -23,14 +24,15 @@ function valuesOf(outputs: InferenceSession.OnnxValueMapType, name: string): Flo
     return values;
 }
 
-export async function createOnnxModel(file: string | Uint8Array, thresholds: Thresholds): Promise<NoteModel> {
+export async function createOnnxModel(file: string | Uint8Array): Promise<NoteModel> {
     env.wasm.numThreads = 1;
     const options: InferenceSession.SessionOptions = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
     const session = typeof file === 'string'
         ? await InferenceSession.create(file, options)
         : await InferenceSession.create(file, options);
     const model: NoteModel = {
-        thresholds,
+        thresholds: THRESHOLDS,
+        isTrained: true,
         async activate(spectrogram, tuning): Promise<Activations> {
             const outputs = await session.run({ features: featuresOf(spectrogram), tuning: tuningOf(tuning) });
             return {

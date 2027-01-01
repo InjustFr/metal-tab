@@ -48,7 +48,8 @@ class RefusedWorker extends EventTarget implements WorkerLike {
     }
 }
 
-async function usesEveryPart({ transcriber, coach }: Engine): Promise<void> {
+async function usesEveryPart({ transcriber, coach, usesTrainedModel }: Engine): Promise<void> {
+    expect(await usesTrainedModel()).toBe(false);
     const shares: number[] = [];
     const tab = await transcriber.transcribe(recording, ENGINE_SAMPLE_RATE, {}, (share) => shares.push(share));
     expect(tab.notes).toHaveLength(3);

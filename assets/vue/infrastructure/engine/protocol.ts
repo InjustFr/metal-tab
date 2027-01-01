@@ -1,6 +1,7 @@
 import type { JudgeOptions, NoteMark, Tab, Take, TranscribeOptions } from '../../domain/engine/contract.ts';
 
 export type Task =
+    | { readonly kind: 'usesTrainedModel' }
     | { readonly kind: 'transcribe'; readonly samples: Float32Array; readonly sampleRate: number; readonly options: TranscribeOptions }
     | { readonly kind: 'judge'; readonly tab: Tab; readonly samples: Float32Array; readonly sampleRate: number; readonly options: JudgeOptions }
     | { readonly kind: 'listen'; readonly take: number; readonly tab: Tab; readonly sampleRate: number; readonly options: JudgeOptions }
@@ -9,7 +10,7 @@ export type Task =
 
 export type Request = Task & { readonly id: number };
 
-export type Answer = Tab | Take | readonly NoteMark[] | null;
+export type Answer = Tab | Take | readonly NoteMark[] | boolean | null;
 
 export type Reply =
     | { readonly kind: 'ready' }

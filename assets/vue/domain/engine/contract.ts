@@ -102,5 +102,6 @@ export interface Thresholds {
 
 export interface NoteModel {
     readonly thresholds: Thresholds;
+    readonly isTrained: boolean;
     activate(spectrogram: Spectrogram, tuning: Tuning): Promise<Activations>;
 }

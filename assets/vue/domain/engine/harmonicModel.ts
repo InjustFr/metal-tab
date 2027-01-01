@@ -125,6 +125,7 @@ function heldAfter(pitch: Float32Array, frame: number, index: number): number {
 
 export function createHarmonicModel(): NoteModel {
     return {
+        isTrained: false,
         thresholds: { onset: 0.3, sustain: 0.2 },
         activate(spectrogram, tuning): Promise<Activations> {
             const { frames } = spectrogram;

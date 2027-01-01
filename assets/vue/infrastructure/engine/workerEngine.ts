@@ -69,6 +69,7 @@ export async function createWorkerEngine(create: () => WorkerLike): Promise<Engi
     }
     let lastTake = 0;
     return {
+        usesTrainedModel: async () => await ask({ kind: 'usesTrainedModel' }) as boolean,
         transcriber: {
             transcribe: async (samples, sampleRate, options = {}, onProgress) =>
                 await ask({ kind: 'transcribe', samples, sampleRate, options }, onProgress) as Tab,

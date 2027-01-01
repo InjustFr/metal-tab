@@ -10,6 +10,7 @@ const startWorker = (): WorkerLike => new Worker(new URL('./worker.ts', import.m
 export function createEngine(create: () => WorkerLike = startWorker): Engine {
     const engine = createWorkerEngine(create).catch(async () => createLocalEngine(await loadModel()));
     return {
+        usesTrainedModel: async () => (await engine).usesTrainedModel(),
         transcriber: {
             transcribe: async (...recording) => (await engine).transcriber.transcribe(...recording),
         },

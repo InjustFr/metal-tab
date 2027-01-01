@@ -14,8 +14,10 @@ export function createServer(engine: Promise<Engine>, reply: (reply: Reply) => v
     }
 
     async function answer(request: Request): Promise<Answer> {
-        const { transcriber, coach } = await engine;
+        const { transcriber, coach, usesTrainedModel } = await engine;
         switch (request.kind) {
+            case 'usesTrainedModel':
+                return usesTrainedModel();
             case 'transcribe':
                 return transcriber.transcribe(request.samples, request.sampleRate, request.options, (share) =>
                     reply({ kind: 'progress', id: request.id, share }));
