@@ -29,11 +29,12 @@ class Alignment:
 
 
 def attack_strength(samples: np.ndarray, rate: int) -> np.ndarray:
-    hop, window = round(rate * HOP_SECONDS), round(rate * WINDOW_SECONDS)
+    window = round(rate * WINDOW_SECONDS)
     edges = np.diff(samples, prepend=samples[:1]).astype(np.float64)
     silence = np.zeros(window)
     energy = np.cumsum(np.concatenate([silence, edges**2, silence]))
-    frames = np.arange(0, len(samples), hop)
+    count = int(np.ceil(len(samples) / (rate * HOP_SECONDS)))
+    frames = np.minimum(np.rint(np.arange(count) * rate * HOP_SECONDS).astype(int), len(samples) - 1)
     before = energy[frames + window - 1] - energy[np.maximum(frames - 1, 0)]
     after = energy[frames + 2 * window - 1] - energy[frames + window - 1]
     floor = max(before.max(), after.max()) * QUIETEST**2 + 1e-20

@@ -14,17 +14,17 @@ OPEN_A = 45
 PLUCKS = [0.5, 1.1, 1.9, 2.4, 3.3, 4.0, 4.6, 5.5, 6.1, 7.0]
 
 
-def write_audio(path, starts, length=10.0):
+def write_audio(path, starts, length=10.0, rate=RATE):
     noise = np.random.default_rng(1)
-    samples = np.zeros(int(length * RATE))
+    samples = np.zeros(int(length * rate))
     for start in starts:
-        decay = np.exp(-np.arange(RATE // 2) / (RATE / 10))
-        begin = round(start * RATE)
+        decay = np.exp(-np.arange(rate // 2) / (rate / 10))
+        begin = round(start * rate)
         samples[begin: begin + len(decay)] += 0.2 * decay * noise.standard_normal(len(decay))
     with wave.open(str(path), "wb") as recording:
         recording.setnchannels(1)
         recording.setsampwidth(3)
-        recording.setframerate(RATE)
+        recording.setframerate(rate)
         octets = (samples.clip(-1, 1) * (2**31 - 1)).astype("<i4").view(np.uint8).reshape(-1, 4)
         recording.writeframes(octets[:, 1:].tobytes())
 
@@ -62,6 +62,16 @@ def test_a_drifting_clock_is_measured_and_removed(tmp_path):
     conversion = convert(tmp_path / "a.mid", tmp_path / "a.wav")
     assert conversion.alignment.drift == pytest.approx(0.0023, abs=0.0002)
     assert [note["start"] for note in conversion.tab["notes"]] == pytest.approx(plucks, abs=0.012)
+
+
+@pytest.mark.parametrize("rate", [22_050, 44_100, 48_000])
+def test_times_do_not_depend_on_the_sample_rate(tmp_path, rate):
+    plucks = list(np.linspace(0.5, 90, 60) + np.tile([0, 0.13, 0.29], 20))
+    write_audio(tmp_path / "a.wav", plucks, length=95, rate=rate)
+    write_midi(tmp_path / "a.mid", [(start, start + 0.2, OPEN_A, 90) for start in plucks])
+    conversion = convert(tmp_path / "a.mid", tmp_path / "a.wav")
+    assert conversion.alignment.drift == 0
+    assert [note["start"] for note in conversion.tab["notes"]] == pytest.approx(plucks, abs=0.005)
 
 
 def test_steps_without_an_attack_become_one_bent_note(tmp_path):
