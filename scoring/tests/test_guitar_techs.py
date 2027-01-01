@@ -80,6 +80,16 @@ def test_a_step_with_an_attack_stays_a_note(tmp_path):
     assert [note["fret"] for note in conversion.tab["notes"][-2:]] == [5, 6]
 
 
+@pytest.mark.parametrize("wobble", [(1.1, 1.13, 51, 90), (1.3, 1.33, 51, 90)])
+def test_a_wobble_of_the_tracker_is_no_note_and_no_bend(tmp_path, wobble):
+    held = (1.13, 1.33, 50, 90) if wobble[0] == 1.1 else (1.1, 1.3, 50, 90)
+    others = [(start, start + 0.2, 50, 90) for start in PLUCKS if start != 1.1]
+    conversion = convert_recording(tmp_path, [*PLUCKS, wobble[0]], sorted([wobble, held, *others]))
+    second = conversion.tab["notes"][1]
+    assert len(conversion.tab["notes"]) == len(PLUCKS)
+    assert (second["fret"], second["bend"], second["start"]) == (5, 0, pytest.approx(1.1, abs=0.005))
+
+
 def test_faint_notes_are_dropped_as_ghosts(tmp_path):
     notes = [(start, start + 0.2, 50, 90) for start in PLUCKS] + [(8.0, 8.2, 57, 10)]
     conversion = convert_recording(tmp_path, PLUCKS, notes)

@@ -17,6 +17,7 @@ STANDARD_TUNING = (64, 59, 55, 50, 45, 40)
 FAINTEST_VELOCITY = 10
 STEP_GAP = 0.01
 STEP_SEMITONES = 1
+WOBBLE_SECONDS = 0.05
 DEFAULT_TEMPO = 500_000
 
 
@@ -32,6 +33,10 @@ class TrackedNote:
     @property
     def fret(self) -> int:
         return self.pitch - STANDARD_TUNING[self.string - 1]
+
+    @property
+    def is_wobble(self) -> bool:
+        return self.end - self.start < WOBBLE_SECONDS
 
 
 @dataclass(frozen=True)
@@ -97,7 +102,7 @@ def follows(note: TrackedNote, previous: TrackedNote | None) -> bool:
     return (
         previous is not None
         and note.start - previous.end <= STEP_GAP
-        and 0 < abs(note.pitch - previous.pitch) <= STEP_SEMITONES
+        and abs(note.pitch - previous.pitch) <= STEP_SEMITONES
     )
 
 
@@ -105,14 +110,23 @@ def is_ghost(note: TrackedNote) -> bool:
     return note.velocity <= FAINTEST_VELOCITY or not 0 <= note.fret <= HIGHEST_FRET
 
 
-def join_bends(string: list[TrackedNote], is_attacked: Callable[[TrackedNote], bool]) -> list[TrackedNote]:
+def lengthen(note: TrackedNote, step: TrackedNote) -> TrackedNote:
+    velocity = max(note.velocity, step.velocity)
+    if note.is_wobble:
+        return replace(step, start=note.start, velocity=velocity)
+    if step.is_wobble:
+        return replace(note, end=step.end, velocity=velocity)
+    return replace(note, end=step.end, velocity=velocity, bend=max(note.bend, step.pitch - note.pitch))
+
+
+def join_steps(string: list[TrackedNote], is_attacked: Callable[[TrackedNote], bool]) -> list[TrackedNote]:
     notes, previous = [], None
     for note in string:
-        if follows(note, previous) and not is_attacked(note):
-            if notes and notes[-1].end == previous.end:
-                bend = max(notes[-1].bend, note.pitch - notes[-1].pitch)
-                notes[-1] = replace(notes[-1], end=note.end, bend=bend)
-        elif not is_ghost(note):
+        if follows(note, previous) and (
+            note.is_wobble or notes[-1].is_wobble or (note.pitch != previous.pitch and not is_attacked(note))
+        ):
+            notes[-1] = lengthen(notes[-1], note)
+        else:
             notes.append(note)
         previous = note
     return notes
@@ -146,9 +160,15 @@ def convert(midi: Path, audio: Path) -> Conversion:
     def is_attacked(note: TrackedNote) -> bool:
         return has_attack(strength, alignment.audio_time(note.start))
 
-    notes = [note for string in strings for note in join_bends(string, is_attacked)]
-    joined = sum(follows(note, previous) and not is_attacked(note) for string in strings for previous, note in pairwise(string))
-    return Conversion(to_tab(notes, alignment), len(tracked), len(tracked) - len(notes) - joined, joined, alignment)
+    joined = [note for string in strings for note in join_steps(string, is_attacked)]
+    notes = [note for note in joined if not is_ghost(note)]
+    return Conversion(
+        tab=to_tab(notes, alignment),
+        tracked_notes=len(tracked),
+        joined_steps=len(tracked) - len(joined),
+        dropped_ghosts=len(joined) - len(notes),
+        alignment=alignment,
+    )
 
 
 def main() -> None:
