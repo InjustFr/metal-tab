@@ -61,7 +61,7 @@ Real guitars tuned down, to test how the app chooses a tuning. Nothing found und
 
 **The doubt on Surplus Stems.** The uploader gives no name, and the Public Domain Mark is a label, not a licence. The permission is the sentence on each page. Use them to test; get a written answer before training on them.
 
-**How the app does on them**, choosing the tuning by itself. One uploader per source, so this is two sources, not 79 guitars.
+**How the app does on them**, choosing the tuning by itself. One uploader per source, so this is two sources, not 83 guitars.
 
 | Recordings | Whole tuning right | Lowest string right |
 |---|---|---|
