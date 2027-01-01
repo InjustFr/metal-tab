@@ -1,15 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import fixture from '../../../../training/fixtures/features.json';
 import { BIN_COUNT, WINDOWS } from './contract.ts';
 import { sliceFrames, spectrogramOf } from './spectrogram.ts';
-
-interface FeatureFixture {
-    readonly shape: readonly number[];
-    readonly samples: readonly number[];
-    readonly features: readonly number[];
-}
-
-const fixture = JSON.parse(readFileSync('training/fixtures/features.json', 'utf8')) as FeatureFixture;
 
 describe('spectrogramOf', () => {
     it('gives the features the model was trained on', () => {
