@@ -1,0 +1,31 @@
+parameters:
+    level: 10
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/bootstrap.php
+    symfony:
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+    shipmonkDeadCode:
+        detect:
+            deadMethods: true
+            deadConstants: false
+            deadEnumCases: false
+            deadProperties:
+                neverRead: false
+                neverWritten: false
+        reportTransitivelyDeadMethodAsSeparateError: true
+        usageExcluders:
+            tests:
+                enabled: true
+                devPaths:
+                    - %currentWorkingDirectory%/tests
+
+services:
+    -
+        class: App\Tests\Support\PhpStan\ConstraintMethodUsageProvider
+        tags:
+            - shipmonk.deadCode.memberUsageProvider

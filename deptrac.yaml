@@ -1,0 +1,98 @@
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Shared.Domain
+      collectors:
+        - type: directory
+          value: src/Shared/Domain/.*
+    - name: Identity.Domain
+      collectors:
+        - type: directory
+          value: src/Identity/Domain/.*
+    - name: Tab.Domain
+      collectors:
+        - type: directory
+          value: src/Tab/Domain/.*
+    - name: Practice.Domain
+      collectors:
+        - type: directory
+          value: src/Practice/Domain/.*
+    - name: Shared.Application
+      collectors:
+        - type: directory
+          value: src/Shared/Application/.*
+    - name: Identity.Application
+      collectors:
+        - type: directory
+          value: src/Identity/Application/.*
+    - name: Tab.Application
+      collectors:
+        - type: directory
+          value: src/Tab/Application/.*
+    - name: Practice.Application
+      collectors:
+        - type: directory
+          value: src/Practice/Application/.*
+    - name: Infrastructure
+      collectors:
+        - type: directory
+          value: src/[A-Za-z]+/Infrastructure/.*
+    - name: Presentation
+      collectors:
+        - type: directory
+          value: src/[A-Za-z]+/Presentation/.*
+    - name: Kernel
+      collectors:
+        - type: directory
+          value: src/Kernel.php
+  ruleset:
+    Shared.Domain: ~
+    Identity.Domain:
+      - Shared.Domain
+    Tab.Domain:
+      - Shared.Domain
+      - Identity.Domain
+    Practice.Domain:
+      - Shared.Domain
+      - Identity.Domain
+      - Tab.Domain
+    Shared.Application:
+      - Shared.Domain
+    Identity.Application:
+      - Identity.Domain
+      - Shared.Domain
+      - Shared.Application
+    Tab.Application:
+      - Tab.Domain
+      - Shared.Domain
+      - Identity.Domain
+      - Shared.Application
+      - Identity.Application
+    Practice.Application:
+      - Practice.Domain
+      - Shared.Domain
+      - Identity.Domain
+      - Tab.Domain
+      - Shared.Application
+      - Identity.Application
+    Infrastructure:
+      - Shared.Domain
+      - Identity.Domain
+      - Tab.Domain
+      - Practice.Domain
+      - Shared.Application
+      - Identity.Application
+      - Tab.Application
+      - Practice.Application
+    Presentation:
+      - Shared.Domain
+      - Identity.Domain
+      - Tab.Domain
+      - Practice.Domain
+      - Shared.Application
+      - Identity.Application
+      - Tab.Application
+      - Practice.Application
+    Kernel:
+      - Infrastructure

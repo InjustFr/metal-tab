@@ -1,0 +1,29 @@
+security:
+    providers:
+        app_users:
+            id: App\Identity\Infrastructure\Security\UserProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(build/|health$)
+            security: false
+        main:
+            lazy: true
+            provider: app_users
+            entry_point: App\Identity\Presentation\Web\Security\AuthenticationEntryPoint
+            custom_authenticators:
+                - App\Identity\Infrastructure\Security\Accounts\AccountsAuthenticator
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 2592000
+                always_remember_me: true
+                signature_properties: [email]
+            logout:
+                path: logout
+                target: home
+                enable_csrf: true
+
+    access_control:
+        - { path: ^/$, roles: PUBLIC_ACCESS }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: ROLE_USER }

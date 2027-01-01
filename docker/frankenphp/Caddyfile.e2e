@@ -1,0 +1,14 @@
+{
+	skip_install_trust
+	auto_https off
+}
+
+:80 {
+	root public/
+	php_server {
+		worker {
+			file ./public/index.php
+			num 2
+		}
+	}
+}

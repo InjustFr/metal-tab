@@ -1,0 +1,23 @@
+conflict:
+    generic: 'This item already exists: reload the page and try again.'
+identity:
+    email_already_used: 'A user already exists with the address “{email}”.'
+    email_too_long: 'The email address cannot be longer than {max} characters.'
+    invalid_email: 'Invalid email address “{email}”.'
+practice:
+    note_marked_twice: 'Note {note} of the tab is marked twice.'
+    speed_out_of_range: 'The speed must be above 0 and at most {max} times the original.'
+    unknown_note: 'The tab has no note {note}.'
+shared:
+    not_found: '{subject, select, tab {This tab} user {This user} other {This item}} cannot be found.'
+tab:
+    bend_out_of_range: 'A bend cannot be negative.'
+    confidence_out_of_range: 'A confidence is between 0 and 1.'
+    fret_out_of_range: 'A fret is between 0 and {max}.'
+    name_required: 'The tab needs a name.'
+    name_too_long: 'The name cannot be longer than {max} characters.'
+    note_without_duration: 'A note starts at 0 or later and ends after its start.'
+    notes_overlap: 'Two notes overlap on string {string}.'
+    pitch_out_of_range: 'A pitch is between 0 and {max}.'
+    string_count_out_of_range: 'A tuning has {min} to {max} strings.'
+    unknown_string: 'The tuning has no string {string}.'

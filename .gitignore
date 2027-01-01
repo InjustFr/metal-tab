@@ -17,3 +17,10 @@ __pycache__/
 .php-cs-fixer.cache
 /e2e/test-results/
 /e2e/playwright-report/
+/public/bundles/
+/.deptrac.cache
+/phpunit.xml
+/.php-cs-fixer.php
+/e2e/node_modules/
+/deploy/.env
+/.deploy.env

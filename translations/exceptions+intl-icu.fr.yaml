@@ -1,0 +1,23 @@
+conflict:
+    generic: 'Cet élément existe déjà : rechargez la page et réessayez.'
+identity:
+    email_already_used: 'Un utilisateur existe déjà avec l''adresse « {email} ».'
+    email_too_long: 'L''adresse email ne peut pas dépasser {max} caractères.'
+    invalid_email: 'Adresse email invalide « {email} ».'
+practice:
+    note_marked_twice: 'La note {note} de la tablature est notée deux fois.'
+    speed_out_of_range: 'La vitesse doit être supérieure à 0 et au plus {max} fois l''originale.'
+    unknown_note: 'La tablature n''a pas de note {note}.'
+shared:
+    not_found: '{subject, select, tab {Cette tablature est introuvable} user {Cet utilisateur est introuvable} other {Cet élément est introuvable}}.'
+tab:
+    bend_out_of_range: 'Un bend ne peut pas être négatif.'
+    confidence_out_of_range: 'Une confiance est comprise entre 0 et 1.'
+    fret_out_of_range: 'Une case est comprise entre 0 et {max}.'
+    name_required: 'La tablature doit avoir un nom.'
+    name_too_long: 'Le nom ne peut pas dépasser {max} caractères.'
+    note_without_duration: 'Une note commence à 0 ou plus tard et se termine après son début.'
+    notes_overlap: 'Deux notes se chevauchent sur la corde {string}.'
+    pitch_out_of_range: 'Une hauteur est comprise entre 0 et {max}.'
+    string_count_out_of_range: 'Un accordage a de {min} à {max} cordes.'
+    unknown_string: 'L''accordage n''a pas de corde {string}.'
