@@ -1,0 +1,12 @@
+#!/usr/bin/env -S node --disable-warning=ExperimentalWarning
+import { writeFileSync } from 'node:fs';
+import { createTranscriber } from '../assets/vue/domain/engine/transcriber.ts';
+import { decodeAudio, DECODED_RATE, loadModel } from './engine.js';
+
+const [input, output] = process.argv.slice(2);
+if (!input || !output) {
+    console.error('Usage: bin/transcribe <in.wav> <out.json>');
+    process.exit(2);
+}
+const tab = await createTranscriber(await loadModel()).transcribe(decodeAudio(input), DECODED_RATE);
+writeFileSync(output, `${JSON.stringify(tab)}\n`);

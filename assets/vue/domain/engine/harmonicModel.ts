@@ -13,6 +13,12 @@ const HELD_FROM = 2;
 const HELD_TO = 6;
 const FAINTEST = 0.3;
 const QUIET_SHARE = 0.4;
+const LOW_PITCHES = 52 - LOWEST_PITCH;
+const PROOF_HARMONICS = [1, 2, 3, 4, 5, 6];
+const LEAST_PROOF = 5;
+const LOWEST_STANDARD = 40;
+const AUDIBLE_SHARE = 0.15;
+const PEAK_RATIO = 1.5;
 
 interface Template {
     readonly pitch: number;
@@ -80,6 +86,21 @@ function highestOf(values: Float64Array): number {
     return values.reduce((highest, value) => Math.max(highest, value), 0);
 }
 
+function hasHarmonics(observed: Float64Array, pitch: number): boolean {
+    const quietest = AUDIBLE_SHARE * highestOf(observed);
+    const level = (bin: number): number => Math.max(observed[bin - 1] ?? 0, observed[bin] ?? 0, observed[bin + 1] ?? 0);
+    const audible = PROOF_HARMONICS.filter((harmonic) => {
+        const center = Math.round(BINS_PER_SEMITONE * (pitch + 12 * Math.log2(harmonic)));
+        const around = ((observed[center - BINS_PER_SEMITONE] ?? 0) + (observed[center + BINS_PER_SEMITONE] ?? 0)) / 2;
+        return level(center) > Math.max(quietest, PEAK_RATIO * around);
+    });
+    return audible.length >= (pitch + LOWEST_PITCH < LOWEST_STANDARD ? PROOF_HARMONICS.length : LEAST_PROOF);
+}
+
+function provenGains(observed: Float64Array): Float64Array {
+    return pitchGains(observed).map((gain, pitch) => (pitch >= LOW_PITCHES || hasHarmonics(observed, pitch) ? gain : 0));
+}
+
 function soundingShares(gains: Float64Array, quietest: number): Float64Array {
     const strongest = Math.max(highestOf(gains), quietest);
     return gains.map((gain) => (gain / strongest) ** 2);
@@ -108,7 +129,7 @@ export function createHarmonicModel(): NoteModel {
         activate(spectrogram, tuning): Promise<Activations> {
             const { frames } = spectrogram;
             const pitch = new Float32Array(frames * PITCH_COUNT);
-            const gains = Array.from({ length: frames }, (_, frame) => pitchGains(compressedFrame(spectrogram, frame)));
+            const gains = Array.from({ length: frames }, (_, frame) => provenGains(compressedFrame(spectrogram, frame)));
             const quietest = Math.max(FAINTEST, QUIET_SHARE * Math.max(0, ...gains.map(highestOf)));
             gains.forEach((values, frame) => pitch.set(soundingShares(values, quietest), frame * PITCH_COUNT));
             const onset = new Float32Array(frames * STRING_COUNT * FRET_COUNT);

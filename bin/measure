@@ -1,0 +1,88 @@
+#!/usr/bin/env -S node --disable-warning=ExperimentalWarning
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { activateInChunks } from '../assets/vue/domain/engine/activate.ts';
+import { markActivations } from '../assets/vue/domain/engine/coach.ts';
+import { ENGINE_SAMPLE_RATE } from '../assets/vue/domain/engine/contract.ts';
+import { decode } from '../assets/vue/domain/engine/decode.ts';
+import { detectTuning } from '../assets/vue/domain/engine/detectTuning.ts';
+import { resample } from '../assets/vue/domain/engine/resample.ts';
+import { decodeAudio, DECODED_RATE, loadModel } from './engine.js';
+import { coachSummary, countMarks, createRandom, withMistakes } from './mistakes.js';
+
+const NAMES = ['onset', 'sustain', 'mute', 'bend', 'pitch'];
+const [folder, cache, filter = '', modelFile] = process.argv.slice(2);
+if (!folder || !cache) {
+    console.error('Usage: bin/measure <folder of name.wav + name.json> <cache folder> [filter] [model.onnx]');
+    process.exit(2);
+}
+mkdirSync(cache, { recursive: true });
+const model = await loadModel(modelFile);
+
+async function activationsOf(name, tuning) {
+    const path = join(cache, `${name}.f32`);
+    if (!existsSync(path)) {
+        const samples = resample(decodeAudio(join(folder, `${name}.wav`)), DECODED_RATE / ENGINE_SAMPLE_RATE);
+        const activations = await activateInChunks(model, samples, tuning);
+        writeFileSync(path, Buffer.concat(NAMES.map((key) => Buffer.from(activations[key].buffer))));
+    }
+    const bytes = readFileSync(path);
+    const values = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    const widths = [200, 200, 8, 8, 88];
+    const frames = values.length / 504;
+    let from = 0;
+    return NAMES.reduce((activations, key, index) => {
+        const part = values.subarray(from, from + frames * widths[index]);
+        from += part.length;
+        return { ...activations, [key]: part };
+    }, { frames });
+}
+
+function f1(truth, guess, keyOf) {
+    const groups = Map.groupBy([...truth.map((note) => [note, 0]), ...guess.map((note) => [note, 1])], ([note]) => keyOf(note));
+    let hits = 0;
+    groups.forEach((members) => {
+        const [expected, found] = [0, 1].map((side) => members.filter((member) => member[1] === side).map(([{ start }]) => start).sort((a, b) => a - b));
+        for (let i = 0, j = 0; i < expected.length && j < found.length;) {
+            const gap = found[j] - expected[i];
+            const close = Math.abs(gap) <= 0.05;
+            hits += Number(close);
+            i += Number(close || gap > 0);
+            j += Number(close || gap < 0);
+        }
+    });
+    return (2 * hits) / Math.max(1, truth.length + guess.length);
+}
+
+const percent = (value) => `${(100 * value).toFixed(1)}%`.padStart(6);
+const groups = new Map();
+for (const file of readdirSync(folder).filter((name) => name.endsWith('.json') && name.includes(filter))) {
+    const name = basename(file, '.json');
+    const truth = JSON.parse(readFileSync(join(folder, file), 'utf8'));
+    const activations = await activationsOf(name, truth.tuning);
+    const tab = decode(activations, truth.tuning, model.thresholds);
+    const scores = [
+        f1(truth.notes, tab.notes, ({ string, fret }) => `${string}:${fret}`),
+        f1(truth.notes, tab.notes, ({ string, fret }) => truth.tuning[string - 1] + fret),
+        f1(truth.notes, tab.notes, () => ''),
+        Number(detectTuning(activations).join() === truth.tuning.join()),
+    ];
+    const counts = {};
+    const count = (key) => { counts[key] = (counts[key] ?? 0) + 1; };
+    const random = createRandom(name.length * 31 + truth.notes.length);
+    const altered = withMistakes(truth, random);
+    const delay = random() * 0.2;
+    const delayed = { ...altered.tab, notes: altered.tab.notes.map((note) => ({ ...note, start: note.start - delay, end: note.end - delay })) };
+    const take = markActivations(delayed, activations, model.thresholds);
+    countMarks(altered, { ...take, extras: take.extras.map((extra) => ({ ...extra, start: extra.start + take.latency })) }, count);
+    const group = name.replace(/-?(0\d_|P\d_).*?(solo|comp|[A-Za-z]+)$/, ' $2');
+    groups.set(group, [...groups.get(group) ?? [], { scores, counts }]);
+    console.log(name.padEnd(48), ...scores.map(percent), `delay error ${Math.round(1000 * (take.latency - delay))} ms`);
+}
+groups.forEach((files, group) => {
+    const counts = {};
+    files.forEach((file) => Object.entries(file.counts).forEach(([key, value]) => { counts[key] = (counts[key] ?? 0) + value; }));
+    const means = [0, 1, 2, 3].map((index) => files.reduce((sum, { scores }) => sum + scores[index], 0) / files.length);
+    console.log(`\n${group} (${files.length} files, development measure)\n  tab, pitch, start, tuning:`, ...means.map(percent));
+    console.log('  coach:', coachSummary(counts), counts);
+});

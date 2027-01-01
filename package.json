@@ -46,6 +46,7 @@
     "type": "module",
     "dependencies": {
         "@lucide/vue": "^1.96.0",
+        "onnxruntime-web": "^1.31.1",
         "reka-ui": "^2.12.0",
         "vue-i18n": "^11.6.0"
     },

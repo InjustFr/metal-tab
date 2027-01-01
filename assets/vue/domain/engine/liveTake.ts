@@ -1,13 +1,12 @@
 import type { JudgeOptions, LiveTake, NoteMark, NoteModel, Tab, Take } from './contract.ts';
 import { expectedNotes } from './expected.ts';
 import { listen, SECONDS_PER_FRAME } from './heard.ts';
-import { estimateLatency } from './latency.ts';
+import { judgeHeard } from './judgement.ts';
 import { createLiveHearing } from './liveHearing.ts';
-import { markTake } from './marks.ts';
 import { createSampleStore } from './sampleStore.ts';
 
 const SETTLING = 0.3;
-const LONGEST_DELAY = 0.6;
+const LONGEST_DELAY = 0.4;
 const LEAST_EXPECTED = 6;
 
 export function createLiveTake(
@@ -27,9 +26,9 @@ export function createLiveTake(
         if (options.latency === undefined && played.length < LEAST_EXPECTED) {
             return [];
         }
-        const latency = options.latency ?? estimateLatency(played, heard.notes);
+        const { latency, marks: nearMarks } = judgeHeard(options.latency === undefined ? played : near, heard, options.latency);
         const ready = new Set(near.filter(({ time }) => time + latency + SETTLING < heard.until).map(({ noteIndex }) => noteIndex));
-        const marks = markTake(near, heard, latency).marks
+        const marks = nearMarks
             .filter(({ noteIndex }) => ready.has(noteIndex) && !settled.has(noteIndex));
         marks.forEach(({ noteIndex }) => settled.add(noteIndex));
         return marks;
