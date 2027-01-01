@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyActivations } from './activations.ts';
 import { findCandidates, fretIndex } from './candidates.ts';
-import { LOWEST_PITCH, PITCH_COUNT, type Activations } from './contract.ts';
+import { LOWEST_PITCH, PITCH_COUNT, STRING_COUNT, type Activations } from './contract.ts';
 import { STANDARD } from './tunings.ts';
 
 const LOW_E = 40;
@@ -28,6 +28,12 @@ describe('findCandidates', () => {
 
     it('drops a faint start whose pitch never sounds', () => {
         expect(framesOf(struckAt(0.35, 0, 0))).toEqual([]);
+    });
+
+    it('keeps a clear start that stops at once when it is palm-muted', () => {
+        const activations = struckAt(0.4, 0, 0);
+        activations.mute[42 * STRING_COUNT + 5] = 0.3;
+        expect(framesOf(activations)).toEqual([40]);
     });
 
     it('asks more of a second start while the pitch already sounds', () => {
