@@ -1,0 +1,42 @@
+{
+    "roots": [
+        "assets",
+        "e2e",
+        "templates",
+        "src",
+        "tests"
+    ],
+    "comments": {
+        ".js": 0,
+        ".ts": 0,
+        ".vue": 0,
+        ".css": 0,
+        ".php": 0
+    },
+    "ignore": [
+        "e2e/playwright-report/*"
+    ],
+    "allow": {},
+    "unprovenRefusals": {
+        "EmailAlreadyUsed": {
+            "reason": "only the repository knows the other accounts",
+            "test": "tests/Functional/Identity/Application/AccountUseCasesTest.php"
+        },
+        "NotFound": {
+            "reason": "only the repository knows which tabs exist",
+            "test": "tests/Functional/Tab/Application/UnknownTabTest.php"
+        }
+    },
+    "fileLimits": {},
+    "paramLimits": {},
+    "publicMethodLimits": {},
+    "envOutsideDeploy": {
+        "DATABASE_URL": "built by deploy/compose.yaml from POSTGRES_*",
+        "OIDC_CLIENT_ID": "the image's .env points at accounts.mossyleaf.studio",
+        "OIDC_AUTHORIZE_URL": "the image's .env points at accounts.mossyleaf.studio",
+        "OIDC_TOKEN_URL": "the image's .env points at accounts.mossyleaf.studio",
+        "OIDC_USERINFO_URL": "the image's .env points at accounts.mossyleaf.studio",
+        "OIDC_LOGOUT_URL": "the image's .env points at accounts.mossyleaf.studio",
+        "ASSETS_DIR": "defaults to build in config/services.yaml; e2e and .env.test override it"
+    }
+}

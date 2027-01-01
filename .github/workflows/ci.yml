@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    name: House rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: make rules
+
+  lint:
+    name: ${{ matrix.tool }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { tool: PHP-CS-Fixer, run: make ci-lint LINT=cs }
+          - { tool: PHPStan, run: make ci-lint LINT=phpstan }
+          - { tool: Deptrac, run: make ci-lint LINT=deptrac }
+          - { tool: Audit, run: make ci-lint LINT=audit }
+          - { tool: ESLint and typecheck, run: make ci-deps lint-js }
+          - { tool: Vitest, run: make ci-deps test-js }
+          - { tool: Try-it build, run: make ci-deps try }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/dev-stack
+        with:
+          services: node
+
+      - run: ${{ matrix.run }}
+
+  test:
+    name: PHPUnit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/dev-stack
+        with:
+          services: database oidc node
+
+      - run: make ci-up ci-deps crap
+
+  e2e:
+    name: Playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/dev-stack
+
+      - run: make ci-deps e2e
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          if-no-files-found: ignore
