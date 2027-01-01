@@ -10,7 +10,7 @@
     "input": "Audio input",
     "inputLevel": "Input level",
     "tooLoud": "Too loud, turn the input down",
-    "firstVersion": "This is a first version, with no trained model yet. On test recordings of distorted guitar it usually heard the right notes one at a time, but often put them on the wrong string, and it struggled with chords and bends. Check the tab and correct it.",
+    "firstVersion": "This is a first version, with no trained model yet. On test recordings of lightly driven guitar it usually heard the right notes one at a time, but often put them on the wrong string, and it struggled with chords and bends. Heavy distortion is harder still. Check the tab and correct it.",
     "keptHere": "On this page your tabs are kept in this browser only. Clearing its data deletes them. Your recordings never leave your device.",
     "microphone": {
         "refused": "The microphone is blocked. Allow it for this page in your browser, then try again. You can still use an audio file.",
