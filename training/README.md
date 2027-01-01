@@ -56,6 +56,26 @@ Right string on real held-out notes, true pitch and start given (`ear_train.py` 
 
 Re-amped direct signal (`--reamp`), **synthetic tone, not a score**: GuitarSet 54.4 / 68.3; P2 29.5 single notes, 27.9 palm mute, 26.3 bends, 49.0 vibrato, 41.3 chords, 55.9 scales. Pitch and start hold (83 on single notes, 92 on scales); the string is what high gain hides.
 
+### Does the string survive high gain?
+
+`uv run python cue.py 60` draws the ear's pictures with the true notes of training recordings (P1, GuitarSet players 00 to 04) and EGFxSet. P1 and player 04 are direct signal re-amped by `amp.py`, **not a score**; the RAT is a real pedal. Right string in %, with the 95 % interval over notes; notes of one recording resemble each other, so the true interval is wider. The comparisons were run from scripts that are not committed.
+
+| | Notes | Blind | `e1` direct | `e1` high gain | Same guitar, direct | Same guitar, high gain |
+|---|---|---|---|---|---|---|
+| P1 single notes | 138 | 32 | 79 (72-86) | 50 (44-58) | 95 | 75 (68-81) |
+| P1 scales | 509 | 27 | 86 (83-89) | 42 (39-46) | 97 | 81 (77-84) |
+| P1 vibrato | 136 | 31 | 76 (68-84) | 44 (37-50) | 95 | 58 (50-65) |
+| P1 bends | 104 | 28 | 53 (44-62) | 40 (34-47) | 62 | 41 (33-50) |
+| P1 palm mute | 138 | 32 | 38 (30-46) | 33 (27-39) | 66 | 47 (39-55) |
+| EGFxSet, clean and RAT | 689 | 32 | 89 (87-92) | 51 (47-55) | 99 | 79 (75-82) |
+
+"Same guitar" is an upper bound: the ear is tuned on that guitar and tested on frets it never heard from it. `e1` trained on P1, so its direct numbers are flattering. High gain is drive 1.5 for `e1`, 1.0 and 1.5 for the same guitar.
+
+- The cue survives on sustained notes, and is faint on palm mutes even without an amp.
+- It does not carry to an unheard guitar. Tuned on re-amped GuitarSet, the ear scores 34 to 50 on P1 and 46 on the RAT; with P1 added, 49 on the RAT; with the RAT added, 58 on P1 single notes, 46 on scales, 38 on palm mutes.
+- GuitarSet misleads: the same tuning brings player 04 from 58 to 83 on solos, but naming the usual string of each pitch among the other players already gives 77, and they share one guitar.
+- At high gain `e1` says 0.59 on P1 where it is right 41 % of the time. With true notes and the engine's fingering, its evidence makes player 04 worse than no evidence on chords (79 against 91). Raised to the power 0.3, it gives 91 on chords and 88 on solos instead of 79 and 80, and costs P1 single notes 11 points on direct signal: it should be softened only when the gain is high.
+
 ### Older findings
 
 Pitch and start without the string, same files: `t1` has 83.2 / 92.9 on GuitarSet mic and 92.4, 89.3, 56.8, 92.9, 93.9 and 93.2 on P2 amp; signal processing has 92.7 on P2 amp single notes.
